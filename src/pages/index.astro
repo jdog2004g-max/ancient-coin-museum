@@ -1,0 +1,408 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CoinCard from '../components/CoinCard.astro';
+import {
+  allCoins,
+  allMints,
+  CURATED_EXHIBITIONS,
+  dataset,
+  getExhibitionCoins,
+  getMarqueeCoins,
+  withBase,
+} from '../lib/museum';
+
+const marquee = getMarqueeCoins();
+const heroLead = marquee[0] ?? allCoins[0];
+const provenanceHighlights = allCoins.filter((c) => c.provenance.length > 0);
+---
+
+<BaseLayout
+  title="JG Numismatic Collection"
+  description="1,166 Years in Silver, Bronze & Gold: From Archaic Ionia to Byzantium. Explore 70 ancient coins across 37 mints, 6 curated exhibitions, a side-by-side comparator, true-to-scale trays, and an interactive Mediterranean mint map."
+  ogImage={heroLead.images.merged ?? heroLead.images.obverse}
+  activeNav="home"
+>
+  <!-- Hero Exhibition Entrance -->
+  <section class="relative border-b border-[var(--border)] overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2.5 text-xs uppercase tracking-[0.22em] text-[var(--accent)] font-medium">
+            <span class="w-6 h-px bg-[var(--accent)]" aria-hidden="true"></span>
+            <span>Permanent Digital Exhibition</span>
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-medium leading-[1.06] text-[var(--ink)]">
+            1,166 Years in Silver, Bronze &amp; Gold
+          </h1>
+          <p class="font-display italic text-xl sm:text-2xl text-[var(--ink-secondary)] -mt-2">
+            From Archaic Ionia to Byzantium
+          </p>
+
+          <p class="text-sm sm:text-base leading-relaxed text-[var(--ink-secondary)] max-w-xl">
+            Step into a private numismatic cabinet tracing the arc of the classical world—from tiny seventh-millimeter Archaic silver trade fractions struck on the Anatolian coast, through Athenian owls, Julius Caesar’s Rubicon elephant, and the Five Good Emperors, to seventh-century gold struck in Constantinople.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a
+              href={withBase('/cabinet')}
+              class="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[var(--accent)] text-[var(--accent-ink)] text-xs uppercase tracking-[0.16em] font-semibold hover:opacity-92 transition-opacity"
+            >
+              Enter Coin Cabinet
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+            <a
+              href={withBase('/map')}
+              class="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] hover:border-[var(--accent)] text-xs uppercase tracking-[0.16em] font-medium text-[var(--ink)] transition-colors"
+            >
+              Explore Mint Map &amp; Timeline
+            </a>
+          </div>
+        </div>
+
+        <!-- Interactive Marquee Showcase Vitrine -->
+        <div class="lg:col-span-6">
+          <div class="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-2xl">
+            <div class="coin-vitrine aspect-[16/11] w-full flex items-center justify-center p-6 sm:p-8 relative">
+              {marquee.map((coin, i) => (
+                <a
+                  href={withBase(`/coin/${coin.slug}`)}
+                  data-marquee-slide={i}
+                  class:list={[
+                    'absolute inset-0 p-6 sm:p-9 flex flex-col items-center justify-center transition-opacity duration-500',
+                    i === 0 ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0',
+                  ]}
+                >
+                  <img
+                    src={coin.images.merged ?? coin.images.obverse}
+                    alt={`${coin.title} (${coin.date_label})`}
+                    width="640"
+                    height="360"
+                    fetchpriority={i === 0 ? 'high' : 'low'}
+                    loading={i === 0 ? undefined : 'lazy'}
+                    decoding="async"
+                    class="max-h-full max-w-full object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,0.75)]"
+                  />
+                </a>
+              ))}
+              <div class="absolute top-3.5 left-4 z-20 text-[11px] uppercase tracking-[0.18em] text-[#d5c8b0]/85 bg-black/50 backdrop-blur-sm px-2.5 py-1 rounded-full border border-white/10">
+                Featured Highlight
+              </div>
+            </div>
+
+            <!-- Plaque Caption + Marquee Switcher -->
+            <div class="p-5 sm:p-6 border-t border-[var(--border)] flex flex-col gap-4">
+              <div class="flex items-start justify-between gap-4">
+                <div class="min-w-0">
+                  <div id="marquee-meta" class="text-xs uppercase tracking-[0.14em] text-[var(--accent)] font-mono-tabular">
+                    {heroLead.date_label} · {heroLead.mint} · {heroLead.metal_name}
+                  </div>
+                  <a id="marquee-title" href={withBase(`/coin/${heroLead.slug}`)} class="block font-display text-2xl font-semibold text-[var(--ink)] hover:text-[var(--accent)] transition-colors mt-0.5 truncate">
+                    {heroLead.title}
+                  </a>
+                  <p id="marquee-ref" class="text-xs text-[var(--ink-muted)] mt-1 font-mono-tabular truncate">
+                    {heroLead.references}{heroLead.weight_g ? ` · ${heroLead.weight_g} g` : ''}{heroLead.diameter_mm ? ` · ${heroLead.diameter_mm} mm` : ''}
+                  </p>
+                </div>
+                <a
+                  id="marquee-cta"
+                  href={withBase(`/coin/${heroLead.slug}`)}
+                  class="shrink-0 min-h-[36px] inline-flex items-center px-3.5 py-1.5 rounded-md border border-[var(--border-strong)] hover:border-[var(--accent)] text-xs text-[var(--ink)] transition-colors"
+                >
+                  Inspect &rarr;
+                </a>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
+                <div class="flex items-center gap-1.5" role="tablist" aria-label="Featured coins">
+                  {marquee.map((c, i) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={i === 0 ? 'true' : 'false'}
+                      aria-label={`Highlight ${i + 1}: ${c.title}`}
+                      data-marquee-dot={i}
+                      class:list={[
+                        'min-h-[28px] min-w-[28px] flex items-center justify-center rounded-full cursor-pointer transition-colors',
+                        i === 0 ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]',
+                      ]}
+                    >
+                      <span
+                        class:list={[
+                          'block rounded-full transition-all',
+                          i === 0 ? 'w-5 h-1.5 bg-[var(--accent)]' : 'w-1.5 h-1.5 bg-current',
+                        ]}
+                      ></span>
+                    </button>
+                  ))}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    id="marquee-prev"
+                    type="button"
+                    aria-label="Previous highlight"
+                    class="min-h-[32px] min-w-[32px] rounded-md border border-[var(--border)] hover:border-[var(--accent)] text-xs text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer"
+                  >
+                    &larr;
+                  </button>
+                  <button
+                    id="marquee-next"
+                    type="button"
+                    aria-label="Next highlight"
+                    class="min-h-[32px] min-w-[32px] rounded-md border border-[var(--border)] hover:border-[var(--accent)] text-xs text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer"
+                  >
+                    &rarr;
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collection At-a-Glance Strip -->
+      <dl class="mt-12 pt-8 border-t border-[var(--border)] grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <div>
+          <dt class="text-[11px] uppercase tracking-[0.18em] text-[var(--ink-muted)]">Cataloged Artifacts</dt>
+          <dd class="font-display text-3xl sm:text-4xl font-medium text-[var(--ink)] mt-1">{dataset.museum.coin_count} Coins</dd>
+        </div>
+        <div>
+          <dt class="text-[11px] uppercase tracking-[0.18em] text-[var(--ink-muted)]">Geographic Reach</dt>
+          <dd class="font-display text-3xl sm:text-4xl font-medium text-[var(--ink)] mt-1">{allMints.length} Ancient Mints</dd>
+        </div>
+        <div>
+          <dt class="text-[11px] uppercase tracking-[0.18em] text-[var(--ink-muted)]">Historical Cultures</dt>
+          <dd class="font-display text-3xl sm:text-4xl font-medium text-[var(--ink)] mt-1">{dataset.museum.eras.length} Civilizations</dd>
+        </div>
+        <div>
+          <dt class="text-[11px] uppercase tracking-[0.18em] text-[var(--ink-muted)]">Chronological Span</dt>
+          <dd class="font-display text-3xl sm:text-4xl font-medium text-[var(--ink)] mt-1">525 BC – AD 641</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Curated Narrative Exhibitions -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="space-y-2">
+        <div class="text-xs uppercase tracking-[0.2em] text-[var(--accent)] font-medium">Curatorial Rooms</div>
+        <h2 class="font-display text-3xl sm:text-4xl font-medium text-[var(--ink)]">
+          Featured Curated Exhibitions
+        </h2>
+        <p class="text-sm text-[var(--ink-secondary)] max-w-2xl">
+          Enter six thematic galleries arranged to illuminate the artistry, politics, mythology, and daily trade of the ancient Mediterranean.
+        </p>
+      </div>
+      <a href={withBase('/exhibitions')} class="text-xs uppercase tracking-[0.16em] text-[var(--accent)] hover:underline shrink-0">
+        View all galleries &rarr;
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {CURATED_EXHIBITIONS.map((ex, idx) => {
+        const coins = getExhibitionCoins(ex);
+        const lead = allCoins.find((c) => c.id === ex.featuredCoinId) ?? coins[0];
+        return (
+          <article class:list={[
+            'group bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent)]/70 rounded-xl overflow-hidden transition-colors flex flex-col',
+            idx === 0 ? 'md:col-span-2 lg:col-span-2' : '',
+          ]}>
+            <a href={withBase(`/exhibitions/${ex.slug}`)} class="flex-1 flex flex-col">
+              <div class:list={[
+                'coin-vitrine w-full flex items-center justify-center p-6 relative overflow-hidden',
+                idx === 0 ? 'aspect-[16/8]' : 'aspect-[16/10]',
+              ]}>
+                {lead && (
+                  <img
+                    src={lead.images.merged ?? lead.images.obverse}
+                    alt={`${ex.title} — featuring ${lead.title}`}
+                    width="560"
+                    height="320"
+                    loading="lazy"
+                    decoding="async"
+                    class="max-h-full max-w-full object-contain drop-shadow-[0_14px_26px_rgba(0,0,0,0.75)] transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                )}
+                <span class="absolute top-3 left-3.5 z-10 text-[11px] uppercase tracking-[0.18em] text-[#e0d4be] bg-black/55 backdrop-blur-sm px-2.5 py-1 rounded-full border border-white/10">
+                  {ex.roomNumber} · {coins.length} Artifacts
+                </span>
+              </div>
+
+              <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="text-xs font-mono-tabular text-[var(--ink-muted)]">{ex.dateSpan}</div>
+                  <h3 class="font-display text-2xl font-semibold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors mt-1">
+                    {ex.title}
+                  </h3>
+                  <p class="text-xs sm:text-sm text-[var(--ink-secondary)] mt-1.5 leading-relaxed">
+                    {ex.subtitle}
+                  </p>
+                </div>
+                <div class="pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--accent)] font-medium">
+                  <span>Enter Gallery Room</span>
+                  <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
+                </div>
+              </div>
+            </a>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="museum-rule"></div></div>
+
+  <!-- Documented Pedigree & Provenance Showcase -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="space-y-2">
+        <div class="text-xs uppercase tracking-[0.2em] text-[var(--accent)] font-medium">Scholarly Pedigree</div>
+        <h2 class="font-display text-3xl sm:text-4xl font-medium text-[var(--ink)]">
+          Selected Coins with Documented Provenance
+        </h2>
+        <p class="text-sm text-[var(--ink-secondary)] max-w-2xl">
+          Artifacts with published auction pedigrees and prior European collections—including a 1975 Dr. Busso Peus Nachfolger plate coin and a pre-2005 Byzantine gold tremissis.
+        </p>
+      </div>
+      <a href={withBase('/cabinet')} class="text-xs uppercase tracking-[0.16em] text-[var(--accent)] hover:underline shrink-0">
+        Browse full cabinet &rarr;
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {provenanceHighlights.slice(0, 4).map((coin) => (
+        <CoinCard
+          coin={coin}
+          subtitle={`ex ${coin.provenance[coin.provenance.length - 1].title}`}
+        />
+      ))}
+    </div>
+  </section>
+
+  <!-- Interactive Tools Banner (True-to-Scale Tray + Comparator + Mint Map) -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <a
+        href={withBase('/cabinet?view=scale')}
+        class="group p-6 sm:p-7 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] hover:border-[var(--accent)] transition-colors space-y-3"
+      >
+        <div class="text-xs uppercase tracking-[0.18em] text-[var(--accent)] font-medium">Comparative Metrology</div>
+        <h2 class="font-display text-2xl font-medium text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
+          True-to-Scale Millimeter Tray
+        </h2>
+        <p class="text-sm text-[var(--ink-secondary)] leading-relaxed">
+          Compare physical scale side by side—from a 7 mm Archaic Kyzikos hemiobol to a massive 37 mm Ptolemaic bronze tetrobol.
+        </p>
+        <div class="text-xs uppercase tracking-[0.16em] text-[var(--accent)] font-medium pt-1">
+          Open Scale Tray &rarr;
+        </div>
+      </a>
+
+      <a
+        href={withBase('/compare')}
+        class="group p-6 sm:p-7 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] hover:border-[var(--accent)] transition-colors space-y-3"
+      >
+        <div class="text-xs uppercase tracking-[0.18em] text-[var(--accent)] font-medium">Side-by-Side Study</div>
+        <h2 class="font-display text-2xl font-medium text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
+          Coin Comparator
+        </h2>
+        <p class="text-sm text-[var(--ink-secondary)] leading-relaxed">
+          Place any two coins side by side—Otho vs. Vespasian, Arados vs. Athens, or Heraclius vs. Khusru II—with paired imagery and specs.
+        </p>
+        <div class="text-xs uppercase tracking-[0.16em] text-[var(--accent)] font-medium pt-1">
+          Open Comparator &rarr;
+        </div>
+      </a>
+
+      <a
+        href={withBase('/map')}
+        class="group p-6 sm:p-7 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] hover:border-[var(--accent)] transition-colors space-y-3"
+      >
+        <div class="text-xs uppercase tracking-[0.18em] text-[var(--accent)] font-medium">Spatial &amp; Temporal Atlas</div>
+        <h2 class="font-display text-2xl font-medium text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
+          Mint Map &amp; Guided Tour
+        </h2>
+        <p class="text-sm text-[var(--ink-secondary)] leading-relaxed">
+          Trace {allMints.length} mints from Nemausus to Arados and Ctesiphon with auto-zooming map playback through 1,166 years.
+        </p>
+        <div class="text-xs uppercase tracking-[0.16em] text-[var(--accent)] font-medium pt-1">
+          Launch Interactive Atlas &rarr;
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <script
+    is:inline
+    define:vars={{
+      baseUrl: withBase('/'),
+      marqueeMeta: marquee.map((c) => ({
+        slug: c.slug,
+        title: c.title,
+        meta: `${c.date_label} · ${c.mint} · ${c.metal_name}`,
+        ref: `${c.references}${c.weight_g ? ` · ${c.weight_g} g` : ''}${c.diameter_mm ? ` · ${c.diameter_mm} mm` : ''}`,
+      })),
+    }}
+  >
+    (function () {
+      var slides = Array.prototype.slice.call(document.querySelectorAll('[data-marquee-slide]'));
+      var dots = Array.prototype.slice.call(document.querySelectorAll('[data-marquee-dot]'));
+      var titleEl = document.getElementById('marquee-title');
+      var metaEl = document.getElementById('marquee-meta');
+      var refEl = document.getElementById('marquee-ref');
+      var ctaEl = document.getElementById('marquee-cta');
+      var idx = 0;
+
+      function show(next) {
+        idx = (next + slides.length) % slides.length;
+        slides.forEach(function (s, i) {
+          var active = i === idx;
+          s.classList.toggle('opacity-100', active);
+          s.classList.toggle('z-10', active);
+          s.classList.toggle('opacity-0', !active);
+          s.classList.toggle('pointer-events-none', !active);
+          s.classList.toggle('z-0', !active);
+        });
+        dots.forEach(function (d, i) {
+          var active = i === idx;
+          d.setAttribute('aria-selected', String(active));
+          var bar = d.querySelector('span');
+          if (bar) {
+            bar.className = active
+              ? 'block rounded-full transition-all w-5 h-1.5 bg-[var(--accent)]'
+              : 'block rounded-full transition-all w-1.5 h-1.5 bg-current';
+          }
+        });
+        var item = marqueeMeta[idx];
+        if (item) {
+          var coinHref = baseUrl.replace(/\/$/, '') + '/coin/' + item.slug;
+          if (titleEl) {
+            titleEl.textContent = item.title;
+            titleEl.setAttribute('href', coinHref);
+          }
+          if (metaEl) metaEl.textContent = item.meta;
+          if (refEl) refEl.textContent = item.ref;
+          if (ctaEl) ctaEl.setAttribute('href', coinHref);
+        }
+      }
+
+      dots.forEach(function (d, i) {
+        d.addEventListener('click', function () {
+          show(i);
+        });
+      });
+      var prev = document.getElementById('marquee-prev');
+      var next = document.getElementById('marquee-next');
+      if (prev) prev.addEventListener('click', function () { show(idx - 1); });
+      if (next) next.addEventListener('click', function () { show(idx + 1); });
+
+      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!prefersReduced) {
+        setInterval(function () {
+          if (!document.hidden) show(idx + 1);
+        }, 7000);
+      }
+    })();
+  </script>
+</BaseLayout>

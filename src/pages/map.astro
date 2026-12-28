@@ -1,0 +1,1587 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { allCoins, allMints, ERA_ORDER, withBase } from '../lib/museum';
+import { cleanPlainText, extractCompleteSentences, buildNarrationChunks } from '../lib/narration.mjs';
+import audioManifest from '../data/audio-manifest.json';
+
+const audioFormats = audioManifest.formats ?? [];
+const audioCoinIds = audioManifest.coinIds ?? [];
+
+const mapCoins = allCoins.map((c) => {
+  const plainDesc = cleanPlainText(c.description);
+  const completeSentences = extractCompleteSentences(c.description, 360);
+  const storySnippet = completeSentences.join(' ');
+  return {
+    id: c.id,
+    slug: c.slug,
+    title: c.title,
+    mint: c.mint,
+    region: c.region,
+    modern: c.modern_location,
+    lat: c.lat,
+    lon: c.lon,
+    sy: c.start_year,
+    ey: c.end_year,
+    mid: c.mid_year,
+    date: c.date_label,
+    era: c.era,
+    metal: c.metal,
+    metalName: c.metal_name,
+    grade: c.grade,
+    w: c.weight_g,
+    d: c.diameter_mm,
+    ref: c.references,
+    excerpt: plainDesc.slice(0, 210) + (plainDesc.length > 210 ? '…' : ''),
+    storySnippet,
+    narration: buildNarrationChunks(c, completeSentences),
+    img: c.images.obverse,
+    imgMerged: c.images.merged ?? c.images.obverse,
+    ex: c.exhibitions,
+    prov: c.provenance.map((p) => p.title),
+  };
+});
+
+const mapMints: Record<string, [number, number, string, string]> = {};
+for (const m of allMints) {
+  mapMints[m.name] = [m.lat, m.lon, m.region, m.modern_location];
+}
+---
+
+<BaseLayout
+  title="Ancient Mint Map & Timeline"
+  description={`Interactive vector atlas of ${allMints.length} ancient Mediterranean, Anatolian, Phoenician, Egyptian, Levantine, and Sasanian coin mints synchronized with a 1,166-year chronological timeline and guided Walk Through History tour.`}
+  activeNav="map"
+>
+  <section class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-5">
+    <!-- Header & Walk Through History Trigger -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="text-xs uppercase tracking-[0.2em] text-[var(--accent)] font-medium">
+          Spatial &amp; Temporal Atlas
+        </div>
+        <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-medium text-[var(--ink)]">
+          Ancient Mint Map &amp; Chronological Timeline
+        </h1>
+        <p class="text-xs sm:text-sm text-[var(--ink-secondary)] max-w-2xl">
+          Explore {allMints.length} ancient mints synchronized across 1,166 years. Click any city or timeline point to inspect its artifacts, or start the guided chronological tour.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button
+          id="btn-tour"
+          type="button"
+          class="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[var(--accent)] text-[var(--accent-ink)] text-xs uppercase tracking-[0.14em] font-semibold hover:opacity-92 transition-opacity cursor-pointer"
+        >
+          <span id="tour-icon" aria-hidden="true">&#9654;</span>
+          <span id="tour-label">Walk Through History</span>
+        </button>
+        <button
+          id="btn-atlas-reset"
+          type="button"
+          class="min-h-[40px] px-3.5 py-2 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)] hover:border-[var(--accent)] text-xs text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer"
+        >
+          Reset View
+        </button>
+      </div>
+    </div>
+
+    <!-- Compact Filter Bar -->
+    <div class="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-1.5" id="atlas-era-pills" role="group" aria-label="Filter map by civilization">
+        <button type="button" data-era="ALL" aria-pressed="true" class="atlas-era-btn shrink-0 min-h-[30px] px-3 py-1 rounded-full text-xs font-medium border border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] cursor-pointer">
+          All Civilizations
+        </button>
+        {ERA_ORDER.map((era) => (
+          <button type="button" data-era={era} aria-pressed="false" class="atlas-era-btn shrink-0 min-h-[30px] px-3 py-1 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--bg)] text-[var(--ink-secondary)] hover:border-[var(--accent)] cursor-pointer">
+            {era}
+          </button>
+        ))}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <label for="atlas-metal" class="visually-hidden">Metal</label>
+        <select id="atlas-metal" class="min-h-[32px] px-2.5 py-1 rounded-md text-xs bg-[var(--bg)] border border-[var(--border)] text-[var(--ink)] cursor-pointer">
+          <option value="ALL">All Metals</option>
+          <option value="AR">Silver (AR)</option>
+          <option value="AE">Bronze (AE)</option>
+          <option value="BI">Billon (BI)</option>
+          <option value="AV">Gold (AV)</option>
+        </select>
+
+        <label for="atlas-tray" class="visually-hidden">Exhibition</label>
+        <select id="atlas-tray" class="min-h-[32px] px-2.5 py-1 rounded-md text-xs bg-[var(--bg)] border border-[var(--border)] text-[var(--ink)] cursor-pointer">
+          <option value="ALL">All Exhibitions</option>
+          <option value="Main Tray">Main Tray</option>
+          <option value="Animals">Menagerie (Animals)</option>
+          <option value="Five Good Emperors">Five Good Emperors</option>
+          <option value="Itty Bitties">Itty Bitties</option>
+        </select>
+
+        <span id="atlas-kpi" aria-live="polite" class="text-xs font-mono-tabular text-[var(--ink-muted)] pl-1">
+          {allCoins.length} coins · {allMints.length} mints
+        </span>
+      </div>
+    </div>
+
+    <!-- Guided Tour Story Banner (visible during Walk Through History) -->
+    <div id="tour-banner" hidden class="rounded-xl border border-[var(--accent)] bg-[var(--bg-elevated)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex items-start gap-3 min-w-0">
+        <span id="tour-pulse-dot" class="mt-1.5 w-2.5 h-2.5 rounded-full bg-[var(--accent)] animate-pulse shrink-0" aria-hidden="true"></span>
+        <div class="min-w-0 space-y-1">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span id="tour-stop-meta" class="font-mono-tabular uppercase tracking-wider text-[var(--accent)] font-semibold"></span>
+            <span id="tour-speaking-badge" hidden aria-live="polite" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--accent-soft)] border border-[var(--accent)]/40 text-[10px] uppercase tracking-wider text-[var(--accent)] font-medium">Audio Guide · Speaking</span>
+            <span id="tour-stop-title" class="font-display text-base font-semibold text-[var(--ink)]"></span>
+          </div>
+          <p id="tour-stop-story" class="text-xs text-[var(--ink-secondary)] leading-relaxed line-clamp-3"></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs">
+        <label class="inline-flex items-center gap-1.5 text-[var(--ink-secondary)] cursor-pointer select-none pr-1">
+          <input id="tour-autofollow" type="checkbox" checked class="accent-[var(--accent)]" />
+          <span>Auto-follow map</span>
+        </label>
+        <span id="tour-audio-controls" class="inline-flex items-center gap-2 pr-1">
+          <label class="inline-flex items-center gap-1.5 text-[var(--ink-secondary)] cursor-pointer select-none">
+            <input id="tour-narration" type="checkbox" checked class="accent-[var(--accent)]" />
+            <span>Read aloud</span>
+          </label>
+          <select id="tour-rate" aria-label="Narration speed" class="min-h-[30px] px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] text-xs font-mono-tabular cursor-pointer">
+            <option value="0.9">0.9×</option>
+            <option value="1" selected>1.0×</option>
+            <option value="1.15">1.15×</option>
+            <option value="1.3">1.3×</option>
+          </select>
+        </span>
+        <span id="tour-counter" class="font-mono-tabular text-[var(--ink-muted)]">1 / {allCoins.length}</span>
+        <button id="tour-pause-btn" type="button" class="min-h-[32px] px-2.5 rounded border border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer">Pause</button>
+        <button id="tour-prev" type="button" aria-label="Previous historical stop" class="min-h-[32px] min-w-[32px] rounded border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)] cursor-pointer">&larr;</button>
+        <button id="tour-next" type="button" aria-label="Next historical stop" class="min-h-[32px] min-w-[32px] rounded border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)] cursor-pointer">&rarr;</button>
+        <button id="tour-stop-btn" type="button" class="min-h-[32px] px-2.5 rounded border border-[var(--border)] bg-[var(--bg)] text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer">Stop</button>
+      </div>
+    </div>
+
+    <!-- Main Split: Map + Timeline (Left 8) | Museum Plaque Inspector (Right 4) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <div class="xl:col-span-8 space-y-5 min-w-0">
+        <!-- Vector Ancient Mediterranean Map -->
+        <section class="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-xl overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+            <div class="text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)] font-semibold">
+              Ancient Mediterranean &amp; Near East
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div id="atlas-region-pills" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+              <span class="hidden sm:inline-block w-px h-4 bg-[var(--border)] mx-0.5"></span>
+              <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--bg)] overflow-hidden text-xs">
+                <button id="atlas-zoom-in" type="button" aria-label="Zoom in map" class="px-2.5 py-1 hover:bg-[var(--bg-case)] cursor-pointer">+</button>
+                <button id="atlas-zoom-out" type="button" aria-label="Zoom out map" class="px-2.5 py-1 border-l border-[var(--border)] hover:bg-[var(--bg-case)] cursor-pointer">&minus;</button>
+                <button id="atlas-zoom-fit" type="button" aria-label="Reset map zoom" class="px-2.5 py-1 border-l border-[var(--border)] hover:bg-[var(--bg-case)] cursor-pointer">Fit</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative w-full bg-[var(--bg)] overflow-hidden" id="atlas-map-wrap">
+            <svg
+              id="atlas-svg"
+              viewBox="0 0 1000 505"
+              class="w-full h-auto block cursor-grab active:cursor-grabbing select-none"
+              role="img"
+              aria-label={`Interactive vector map of ${allMints.length} ancient coin mints across the Mediterranean, Anatolia, Phoenicia, Egypt, the Levant, and Sasanian Persia`}
+            >
+              <rect x="0" y="0" width="1000" height="505" fill="var(--bg)" />
+              <g id="atlas-graticule"></g>
+              <g id="atlas-land"></g>
+              <g id="atlas-rivers"></g>
+              <g id="atlas-seas"></g>
+              <g id="atlas-route"></g>
+              <g id="atlas-mints"></g>
+              <g id="atlas-labels"></g>
+            </svg>
+            <div id="atlas-map-tip" hidden class="pointer-events-none absolute z-20 max-w-[250px] rounded-lg px-3 py-2 text-xs bg-[var(--bg-elevated)] border border-[var(--border-strong)] shadow-xl"></div>
+          </div>
+
+          <div class="px-4 py-2 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
+            <div id="atlas-legend" class="flex flex-wrap items-center gap-x-3 gap-y-1"></div>
+            <span class="hidden md:inline">Drag to pan · Scroll to zoom · Click a mint to inspect</span>
+          </div>
+        </section>
+
+        <!-- Synchronized Chronological Timeline -->
+        <section class="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-xl overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+            <div class="text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)] font-semibold">
+              Chronological Timeline (525 BC – AD 641)
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div id="atlas-tl-windows" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+              <span class="hidden sm:inline-block w-px h-4 bg-[var(--border)] mx-0.5"></span>
+              <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--bg)] overflow-hidden text-xs">
+                <button id="atlas-scale-bal" type="button" class="px-2.5 py-1 cursor-pointer">Expanded</button>
+                <button id="atlas-scale-lin" type="button" class="px-2.5 py-1 border-l border-[var(--border)] cursor-pointer">Linear</button>
+              </div>
+              <label for="atlas-color-by" class="visually-hidden">Color timeline by</label>
+              <select id="atlas-color-by" class="px-2 py-1 rounded-md text-xs bg-[var(--bg)] border border-[var(--border)] text-[var(--ink)] cursor-pointer">
+                <option value="era">Color: Civilization</option>
+                <option value="metal">Color: Metal</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="relative w-full overflow-x-auto bg-[var(--bg)]" id="atlas-tl-wrap">
+            <svg
+              id="atlas-tl-svg"
+              viewBox="0 0 1000 242"
+              class="w-full min-w-[640px] h-auto block select-none"
+              role="img"
+              aria-label={`Interactive chronological timeline of ${allCoins.length} ancient coins from 525 BC to AD 641`}
+            ></svg>
+            <div id="atlas-tl-tip" hidden class="pointer-events-none absolute z-20 max-w-[260px] rounded-lg px-3 py-2 text-xs bg-[var(--bg-elevated)] border border-[var(--border-strong)] shadow-xl"></div>
+          </div>
+
+          <div class="px-4 py-2 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
+            <span>Hover any coin to illuminate its mint &amp; date span · Click to read its story</span>
+            <span id="atlas-tl-readout" class="font-mono-tabular">525 BC – AD 641</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right 4 Cols: Artifact / Mint Museum Inspector -->
+      <aside class="xl:col-span-4 bg-[var(--bg-elevated)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2">
+          <div class="text-[11px] uppercase tracking-[0.16em] text-[var(--accent)] font-semibold" id="inspector-heading">
+            Curatorial Plaque
+          </div>
+          <div id="atlas-stepper" hidden class="flex items-center gap-1">
+            <button id="atlas-prev-coin" type="button" aria-label="Previous coin chronologically" class="min-h-[28px] min-w-[28px] rounded border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)] text-xs cursor-pointer">&larr;</button>
+            <button id="atlas-next-coin" type="button" aria-label="Next coin chronologically" class="min-h-[28px] min-w-[28px] rounded border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)] text-xs cursor-pointer">&rarr;</button>
+          </div>
+        </div>
+        <div id="atlas-inspector" class="p-5 space-y-4 xl:max-h-[780px] xl:overflow-y-auto"></div>
+      </aside>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ mapCoins, mapMints, baseUrl: withBase('/'), audioFormats, audioCoinIds }}>
+    (function () {
+      var MAP_W = 1000, MAP_H = 505;
+      var LON_MIN = -1, LON_MAX = 48, LAT_MIN = 28, LAT_MAX = 47.5;
+
+      var ERA_COLORS = {
+        'Greek':          'var(--era-greek)',
+        'Magna Graecia':  'var(--era-magna)',
+        'Roman Republic': 'var(--era-republic)',
+        'Roman Empire':   'var(--era-empire)',
+        'Egyptian':       'var(--era-egyptian)',
+        'Pontic':         'var(--era-pontic)',
+        'Persian':        'var(--era-persian)',
+        'Byzantine':      'var(--era-byzantine)',
+      };
+      var METAL_COLORS = {
+        'AR': 'var(--metal-ar)',
+        'AE': 'var(--metal-ae)',
+        'BI': 'var(--metal-bi)',
+        'AV': 'var(--metal-av)',
+      };
+      var ERA_ORDER = ['Greek','Magna Graecia','Roman Republic','Roman Empire','Egyptian','Pontic','Persian','Byzantine'];
+
+      var LAND = [
+        [[-1,47.5],[-1,38.0],[0.2,38.7],[0.0,39.5],[0.8,40.7],[2.2,41.4],[3.2,42.4],[3.1,43.2],[4.4,43.4],[5.4,43.2],[6.6,43.2],[7.5,43.8],[8.9,44.4],[9.9,44.0],[10.3,43.4],[10.9,42.5],[12.2,41.7],[13.6,41.2],[14.2,40.8],[15.0,40.2],[15.9,39.3],[15.6,38.0],[16.1,37.9],[16.6,38.8],[17.1,39.1],[16.7,39.8],[17.2,40.4],[18.4,39.8],[18.4,40.4],[17.2,41.1],[16.1,41.9],[15.1,42.0],[14.1,42.5],[13.5,43.6],[12.5,44.1],[12.3,45.4],[13.6,45.7],[13.8,44.8],[14.5,45.2],[15.4,44.1],[16.5,43.5],[18.1,42.6],[19.4,41.8],[19.4,40.5],[20.1,39.6],[20.7,38.9],[21.2,38.3],[21.8,38.3],[21.2,37.9],[21.6,37.0],[22.4,36.4],[22.9,36.5],[23.2,37.4],[22.9,37.9],[23.5,38.0],[24.0,37.6],[24.0,38.2],[23.3,38.5],[22.7,38.9],[23.0,39.3],[22.7,40.1],[22.9,40.6],[23.5,40.0],[24.0,40.2],[23.8,40.7],[24.4,40.9],[25.5,40.9],[26.1,40.6],[26.9,40.6],[27.7,41.0],[29.0,41.05],[29.0,41.25],[28.0,41.9],[27.5,42.5],[27.9,43.2],[28.6,43.9],[29.6,45.2],[30.7,46.4],[32.0,46.6],[33.5,45.8],[32.7,45.3],[33.6,44.4],[35.4,45.0],[36.5,45.3],[35.2,45.8],[37.6,46.7],[39.0,47.1],[37.8,45.2],[39.0,44.3],[40.0,43.4],[41.5,42.0],[43.0,42.4],[46.0,42.2],[48.0,41.5],[48.0,47.5]],
+        [[41.5,42.0],[41.6,41.5],[40.5,41.0],[39.7,41.0],[38.0,40.9],[36.3,41.3],[35.15,42.08],[33.8,41.95],[32.35,41.78],[31.1,41.2],[29.2,41.22],[29.05,40.95],[29.8,40.75],[28.8,40.4],[27.8,40.45],[27.2,40.3],[26.3,40.0],[26.1,39.5],[26.9,39.2],[26.7,38.7],[27.0,38.4],[26.4,38.2],[27.2,37.85],[27.2,37.4],[27.4,37.0],[28.1,36.7],[29.2,36.3],[30.5,36.3],[30.7,36.85],[31.4,36.78],[32.2,36.35],[33.2,36.05],[34.2,36.35],[35.4,36.6],[36.1,36.85],[36.0,36.2],[35.8,35.6],[35.9,34.8],[35.5,33.9],[35.1,33.1],[34.8,32.1],[34.3,31.4],[33.1,31.15],[32.5,31.2],[32.6,29.9],[33.6,28.5],[34.25,27.8],[34.95,29.5],[35.2,28.0],[48.0,28.0],[48.0,41.5],[46.0,42.2],[43.0,42.4]],
+        [[-1,35.6],[0.6,35.9],[2.9,36.8],[5.1,36.8],[7.8,36.9],[9.8,37.3],[11.1,37.0],[10.6,36.2],[11.0,35.1],[10.1,33.9],[11.5,33.1],[13.2,32.9],[15.2,32.2],[16.6,31.2],[19.2,30.3],[20.1,32.1],[21.2,32.8],[23.1,32.6],[25.1,31.6],[27.2,31.4],[29.8,31.15],[30.9,31.55],[31.8,31.5],[32.35,31.2],[32.4,29.9],[33.4,28.4],[33.7,28.0],[-1,28.0]],
+        [[12.5,38.0],[13.4,38.1],[15.6,38.2],[15.1,36.7],[14.0,37.1],[12.5,37.7]],
+        [[8.2,41.2],[9.4,41.2],[9.8,40.3],[9.6,39.1],[8.4,39.0],[8.3,40.4]],
+        [[8.6,42.7],[9.4,43.0],[9.5,41.9],[9.1,41.4],[8.6,41.8]],
+        [[23.6,35.5],[24.7,35.4],[26.2,35.2],[26.1,35.0],[24.8,34.95],[23.6,35.2]],
+        [[32.3,35.1],[33.1,35.3],[34.5,35.6],[34.0,35.0],[33.0,34.65],[32.4,34.8]],
+        [[23.1,39.0],[23.8,38.7],[24.5,38.0],[24.1,38.1],[23.5,38.5]],
+        [[27.7,36.4],[28.2,36.45],[28.1,36.0],[27.75,35.95]],
+        [[25.9,39.3],[26.5,39.35],[26.6,39.0],[26.1,39.05]],
+        [[25.9,38.55],[26.15,38.5],[26.1,38.2],[25.9,38.25]],
+        [[24.55,40.82],[24.8,40.78],[24.75,40.62],[24.55,40.66]],
+        [[2.4,39.6],[3.3,39.9],[3.4,39.4],[2.8,39.3]],
+      ];
+
+      var RIVERS = [
+        [[4.8,47.0],[4.8,45.8],[4.75,44.6],[4.65,43.6]],
+        [[7.5,44.9],[9.2,45.1],[10.8,45.05],[12.4,44.95]],
+        [[12.1,43.7],[12.4,42.8],[12.5,41.9],[12.25,41.75]],
+        [[13.5,47.5],[16.4,47.2],[19.0,46.0],[20.5,44.8],[22.6,44.2],[25.5,43.7],[28.1,44.8],[29.6,45.2]],
+        [[31.2,28.0],[31.2,29.5],[31.2,30.1],[30.4,31.25]],
+        [[31.2,30.1],[31.8,31.45]],
+        [[38.8,38.5],[38.1,36.8],[39.5,35.8],[41.0,34.5],[43.7,33.2],[45.5,31.3],[47.5,30.7]],
+        [[40.2,37.8],[42.4,37.0],[43.2,35.8],[44.4,33.3],[45.7,32.4],[47.5,30.8]],
+      ];
+
+      var SEAS = [
+        { text: 'MARE NOSTRVM', lon: 17.5, lat: 34.4, size: 13 },
+        { text: 'ADRIATIC', lon: 16.0, lat: 42.9, size: 12 },
+        { text: 'AEGEAN', lon: 25.2, lat: 37.3, size: 12 },
+        { text: 'PONTUS EUXINUS', lon: 34.2, lat: 43.4, size: 12 },
+        { text: 'LEVANTINE SEA', lon: 32.5, lat: 33.1, size: 12 },
+      ];
+
+      var REGIONS = [
+        { id: 'all',    label: 'All',          vx: 0,   vy: 0,   vw: 1000, vh: 505 },
+        { id: 'west',   label: 'Italy & Gaul', vx: 40,  vy: 10,  vw: 440,  vh: 265 },
+        { id: 'greece', label: 'Greece',       vx: 380, vy: 110, vw: 260,  vh: 195 },
+        { id: 'asia',   label: 'Asia Minor',   vx: 500, vy: 85,  vw: 315,  vh: 215 },
+        { id: 'east',   label: 'East & Egypt', vx: 530, vy: 175, vw: 465,  vh: 310 },
+      ];
+
+      var TL_WINDOWS = [
+        { id: 'all',  label: 'All Eras',        min: -540, max: 660 },
+        { id: 'grk',  label: '525–145 BC',      min: -535, max: -140 },
+        { id: 'rep',  label: '100 BC–AD 90',    min: -100, max: 90 },
+        { id: 'imp',  label: 'AD 96–280',       min: 90,   max: 285 },
+        { id: 'late', label: 'AD 275–641',      min: 270,  max: 650 },
+      ];
+
+      var HIST_BANDS = [
+        { label: 'Archaic & Classical', sy: -540, ey: -323, color: 'var(--era-greek)' },
+        { label: 'Hellenistic',         sy: -323, ey: -100, color: 'var(--era-magna)' },
+        { label: 'Late Republic',       sy: -100, ey: -27,  color: 'var(--era-republic)' },
+        { label: 'Principate',          sy: -27,  ey: 235,  color: 'var(--era-empire)' },
+        { label: '3rd C. Crisis',       sy: 235,  ey: 284,  color: 'var(--era-pontic)' },
+        { label: 'Late Antique & Byzantine', sy: 284, ey: 660, color: 'var(--era-byzantine)' },
+      ];
+
+      var ANCHORS = [
+        { y: -490, label: '490 BC' },
+        { y: -323, label: '323 BC' },
+        { y: -49,  label: '49 BC' },
+        { y: 1,    label: 'AD 1' },
+        { y: 96,   label: 'AD 96' },
+        { y: 238,  label: 'AD 238' },
+        { y: 330,  label: 'AD 330' },
+        { y: 610,  label: 'AD 610' },
+      ];
+
+      var state = {
+        era: 'ALL',
+        metal: 'ALL',
+        tray: 'ALL',
+        selectedMint: null,
+        selectedCoinId: null,
+        hoveredMint: null,
+        hoveredCoinId: null,
+        regionView: 'all',
+        tlScale: 'balanced',
+        tlWindow: 'all',
+        colorBy: 'era',
+        vb: { x: 0, y: 0, w: 1000, h: 505 },
+        tourActive: false,
+        tourPaused: false,
+        tourIdx: 0,
+        tourTimer: null,
+        tourRate: 1,
+        speechFallbackTimer: null,
+      };
+
+      function proj(lon, lat) {
+        return [
+          ((lon - LON_MIN) / (LON_MAX - LON_MIN)) * MAP_W,
+          ((LAT_MAX - lat) / (LAT_MAX - LAT_MIN)) * MAP_H,
+        ];
+      }
+
+      function polyPath(pts, close) {
+        return pts.map(function (p, i) {
+          var xy = proj(p[0], p[1]);
+          return (i === 0 ? 'M' : 'L') + xy[0].toFixed(1) + ',' + xy[1].toFixed(1);
+        }).join(' ') + (close ? ' Z' : '');
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, function (c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+      }
+
+      function fmtYear(y) {
+        return y < 0 ? Math.abs(Math.round(y)) + ' BC' : 'AD ' + Math.round(y);
+      }
+
+      function coinColor(c) {
+        return state.colorBy === 'metal'
+          ? (METAL_COLORS[c.metal] || 'var(--accent)')
+          : (ERA_COLORS[c.era] || 'var(--accent)');
+      }
+
+      function getFiltered() {
+        return mapCoins.filter(function (c) {
+          if (state.era !== 'ALL' && c.era !== state.era) return false;
+          if (state.metal !== 'ALL' && c.metal !== state.metal) return false;
+          if (state.tray !== 'ALL' && c.ex.indexOf(state.tray) === -1) return false;
+          return true;
+        });
+      }
+
+      function aggregateMints(coins) {
+        var bucket = {};
+        coins.forEach(function (c) {
+          if (!bucket[c.mint]) {
+            bucket[c.mint] = {
+              name: c.mint, lat: c.lat, lon: c.lon, region: c.region, modern: c.modern,
+              coins: [], eras: {}, minY: Infinity, maxY: -Infinity,
+            };
+          }
+          var m = bucket[c.mint];
+          m.coins.push(c);
+          m.eras[c.era] = (m.eras[c.era] || 0) + 1;
+          if (c.sy < m.minY) m.minY = c.sy;
+          if (c.ey > m.maxY) m.maxY = c.ey;
+        });
+        return Object.keys(bucket).map(function (k) {
+          var m = bucket[k];
+          var topEra = 'Roman Empire', topCnt = -1;
+          Object.keys(m.eras).forEach(function (e) {
+            if (m.eras[e] > topCnt) { topCnt = m.eras[e]; topEra = e; }
+          });
+          m.primaryEra = topEra;
+          return m;
+        }).sort(function (a, b) { return b.coins.length - a.coins.length; });
+      }
+
+      function buildBaseMap() {
+        var gHtml = '';
+        for (var lon = 0; lon <= 45; lon += 10) {
+          var gx = proj(lon, LAT_MAX)[0];
+          gHtml += '<line x1="' + gx.toFixed(1) + '" y1="0" x2="' + gx.toFixed(1) + '" y2="' + MAP_H + '" stroke="var(--border)" stroke-width="0.6" stroke-dasharray="3,4" opacity="0.6" />';
+          gHtml += '<text x="' + (gx + 4).toFixed(1) + '" y="14" font-size="12" font-family="var(--font-mono)" fill="var(--ink-muted)" opacity="0.55">' + lon + '°E</text>';
+        }
+        for (var lat = 30; lat <= 45; lat += 5) {
+          var gy = proj(LON_MIN, lat)[1];
+          gHtml += '<line x1="0" y1="' + gy.toFixed(1) + '" x2="' + MAP_W + '" y2="' + gy.toFixed(1) + '" stroke="var(--border)" stroke-width="0.6" stroke-dasharray="3,4" opacity="0.6" />';
+          gHtml += '<text x="6" y="' + (gy - 4).toFixed(1) + '" font-size="12" font-family="var(--font-mono)" fill="var(--ink-muted)" opacity="0.55">' + lat + '°N</text>';
+        }
+        document.getElementById('atlas-graticule').innerHTML = gHtml;
+
+        document.getElementById('atlas-land').innerHTML = LAND.map(function (pts) {
+          return '<path d="' + polyPath(pts, true) + '" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.15" stroke-linejoin="round" />';
+        }).join('');
+
+        document.getElementById('atlas-rivers').innerHTML = RIVERS.map(function (pts) {
+          return '<path d="' + polyPath(pts, false) + '" fill="none" stroke="var(--ink-muted)" stroke-width="1" opacity="0.32" stroke-linecap="round" stroke-linejoin="round" />';
+        }).join('');
+
+        document.getElementById('atlas-seas').innerHTML = SEAS.map(function (s) {
+          var xy = proj(s.lon, s.lat);
+          return '<text x="' + xy[0].toFixed(1) + '" y="' + xy[1].toFixed(1) + '" text-anchor="middle" font-size="' + s.size + '" font-family="var(--font-serif)" font-style="italic" letter-spacing="2.4" fill="var(--ink-muted)" opacity="0.45">' + s.text + '</text>';
+        }).join('');
+      }
+
+      function applyViewBox() {
+        var svg = document.getElementById('atlas-svg');
+        svg.setAttribute('viewBox', state.vb.x.toFixed(1) + ' ' + state.vb.y.toFixed(1) + ' ' + state.vb.w.toFixed(1) + ' ' + state.vb.h.toFixed(1));
+        renderMapMints(getFiltered());
+      }
+
+      function setRegionView(id) {
+        var r = REGIONS.find(function (x) { return x.id === id; }) || REGIONS[0];
+        state.regionView = r.id;
+        state.vb = { x: r.vx, y: r.vy, w: r.vw, h: r.vh };
+        renderControls();
+        applyViewBox();
+      }
+
+      function zoomToMint(mintName) {
+        var m = mapMints[mintName];
+        if (!m) return;
+        var xy = proj(m[1], m[0]);
+        var vw = 340, vh = 172;
+        state.regionView = 'custom';
+        state.vb = {
+          x: Math.max(0, Math.min(MAP_W - vw, xy[0] - vw / 2)),
+          y: Math.max(0, Math.min(MAP_H - vh, xy[1] - vh / 2)),
+          w: vw,
+          h: vh,
+        };
+        renderControls();
+        applyViewBox();
+      }
+
+      function renderMapMints(coins) {
+        var mints = aggregateMints(coins);
+        var zoomFactor = MAP_W / state.vb.w;
+        var inv = 1 / Math.pow(zoomFactor, 0.72);
+
+        // Tour path line
+        var routeEl = document.getElementById('atlas-route');
+        if (state.tourActive && coins.length > 1) {
+          var slice = coins.slice(0, Math.min(state.tourIdx + 1, coins.length));
+          var pts = slice.map(function (c) {
+            var xy = proj(c.lon, c.lat);
+            return xy[0].toFixed(1) + ',' + xy[1].toFixed(1);
+          }).join(' ');
+          routeEl.innerHTML = '<polyline points="' + pts + '" fill="none" stroke="var(--accent)" stroke-width="' + (1.6 * inv).toFixed(2) + '" stroke-dasharray="' + (4 * inv).toFixed(1) + ',' + (3 * inv).toFixed(1) + '" opacity="0.6" />';
+        } else {
+          routeEl.innerHTML = '';
+        }
+
+        var activeCoin = state.selectedCoinId ? coins.find(function (c) { return c.id === state.selectedCoinId; }) : null;
+        var hoverCoin = state.hoveredCoinId ? coins.find(function (c) { return c.id === state.hoveredCoinId; }) : null;
+        var spotlight = (hoverCoin && hoverCoin.mint) || state.hoveredMint || (activeCoin && activeCoin.mint) || state.selectedMint;
+
+        var mHtml = '';
+        var candidates = [];
+
+        mints.forEach(function (m) {
+          var xy = proj(m.lon, m.lat);
+          var r = Math.min(17.5, Math.max(4.8, 4.8 + Math.sqrt(m.coins.length) * 2.5)) * inv;
+          var isSel = state.selectedMint === m.name || (activeCoin && activeCoin.mint === m.name);
+          var isSpot = spotlight === m.name;
+          var opacity = (state.selectedMint && state.selectedMint !== m.name && !isSpot) ? 0.34 : 0.96;
+          var fill = ERA_COLORS[m.primaryEra] || 'var(--accent)';
+
+          mHtml += '<g class="atlas-mint-node" data-mint="' + esc(m.name) + '" style="cursor:pointer" opacity="' + opacity + '">';
+          if (isSel || isSpot) {
+            mHtml += '<circle cx="' + xy[0].toFixed(1) + '" cy="' + xy[1].toFixed(1) + '" r="' + (r + 6.5 * inv).toFixed(1) + '" fill="' + fill + '" opacity="0.28" />';
+          }
+          mHtml += '<circle cx="' + xy[0].toFixed(1) + '" cy="' + xy[1].toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + fill + '" stroke="var(--bg)" stroke-width="' + ((isSel ? 2.2 : 1.3) * inv).toFixed(2) + '" />';
+          if (m.coins.length > 1 && r * zoomFactor >= 9.5) {
+            mHtml += '<text x="' + xy[0].toFixed(1) + '" y="' + (xy[1] + 3.8 * inv).toFixed(1) + '" text-anchor="middle" font-size="' + (11.5 * inv).toFixed(1) + '" font-family="var(--font-mono)" font-weight="700" fill="var(--bg)">' + m.coins.length + '</text>';
+          }
+          mHtml += '</g>';
+
+          var prio = (isSpot ? 1000 : 0) + (isSel ? 500 : 0) + m.coins.length * 10;
+          candidates.push({ name: m.name, x: xy[0], y: xy[1], r: r, prio: prio, hi: isSel || isSpot });
+        });
+        document.getElementById('atlas-mints').innerHTML = mHtml;
+
+        // Collision-free mint labels
+        candidates.sort(function (a, b) { return b.prio - a.prio; });
+        var placed = [];
+        var fs = 12 * inv, cw = 7.6 * inv, bh = 16 * inv, pad = 4 * inv;
+        var lHtml = '';
+        candidates.forEach(function (c) {
+          var shortName = c.name.replace(' (Sasanian)', '').replace('Military Mint ', '');
+          var w = shortName.length * cw + 12 * inv;
+          var offsets = [
+            [c.r + 5 * inv, 4 * inv, 'start'],
+            [-(c.r + 5 * inv), 4 * inv, 'end'],
+            [0, -(c.r + 6 * inv), 'middle'],
+            [0, c.r + 14 * inv, 'middle'],
+          ];
+          var chosen = null;
+          for (var i = 0; i < offsets.length; i++) {
+            var lx = c.x + offsets[i][0], ly = c.y + offsets[i][1], anc = offsets[i][2];
+            var left = (anc === 'start' ? lx : anc === 'end' ? lx - w : lx - w / 2) - pad;
+            var right = left + w + pad * 2, top = ly - bh * 0.85 - pad, bot = ly + bh * 0.3 + pad;
+            var hit = placed.some(function (b) { return !(right < b.left || left > b.right || bot < b.top || top > b.bot); });
+            if (!hit) { chosen = { lx: lx, ly: ly, anc: anc, left: left, right: right, top: top, bot: bot }; break; }
+          }
+          if (chosen || c.hi) {
+            var p = chosen || { lx: c.x, ly: c.y - c.r - 5 * inv, anc: 'middle', left: c.x - w / 2, right: c.x + w / 2, top: c.y - c.r - 18 * inv, bot: c.y - c.r };
+            placed.push(p);
+            lHtml += '<text x="' + p.lx.toFixed(1) + '" y="' + p.ly.toFixed(1) + '" text-anchor="' + p.anc + '" font-size="' + fs.toFixed(1) + '" font-weight="' + (c.hi ? '700' : '500') + '" fill="var(--ink)" stroke="var(--bg)" stroke-width="' + (3.2 * inv).toFixed(1) + '" paint-order="stroke" pointer-events="none">' + esc(shortName) + '</text>';
+          }
+        });
+        document.getElementById('atlas-labels').innerHTML = lHtml;
+
+        document.querySelectorAll('.atlas-mint-node').forEach(function (el) {
+          var mName = el.getAttribute('data-mint');
+          el.addEventListener('mouseenter', function (ev) {
+            state.hoveredMint = mName;
+            showMapTip(mName, coins, ev);
+            renderTimeline(coins);
+          });
+          el.addEventListener('mousemove', function (ev) { showMapTip(mName, coins, ev); });
+          el.addEventListener('mouseleave', function () {
+            state.hoveredMint = null;
+            document.getElementById('atlas-map-tip').hidden = true;
+            renderTimeline(coins);
+          });
+          el.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            stopTour();
+            if (state.selectedMint === mName && !state.selectedCoinId) {
+              state.selectedMint = null;
+            } else {
+              state.selectedMint = mName;
+              var mc = coins.filter(function (c) { return c.mint === mName; });
+              state.selectedCoinId = mc.length === 1 ? mc[0].id : null;
+            }
+            renderAll();
+          });
+        });
+      }
+
+      function showMapTip(mintName, coins, ev) {
+        var tip = document.getElementById('atlas-map-tip');
+        var wrap = document.getElementById('atlas-map-wrap');
+        var mc = coins.filter(function (c) { return c.mint === mintName; });
+        if (!mc.length) return;
+        var info = mapMints[mintName];
+        var minY = Math.min.apply(null, mc.map(function (c) { return c.sy; }));
+        var maxY = Math.max.apply(null, mc.map(function (c) { return c.ey; }));
+        tip.innerHTML =
+          '<div class="font-display text-base font-semibold text-[var(--ink)]">' + esc(mintName) + '</div>' +
+          '<div class="text-[var(--ink-muted)]">' + esc(info[2]) + ' · ' + esc(info[3]) + '</div>' +
+          '<div class="mt-1.5 pt-1.5 border-t border-[var(--border)] flex items-center justify-between gap-3 font-mono-tabular">' +
+            '<span><strong>' + mc.length + '</strong> ' + (mc.length === 1 ? 'artifact' : 'artifacts') + '</span>' +
+            '<span>' + fmtYear(minY) + ' – ' + fmtYear(maxY) + '</span>' +
+          '</div>';
+        tip.hidden = false;
+        var rect = wrap.getBoundingClientRect();
+        var left = ev.clientX - rect.left + 14;
+        var top = ev.clientY - rect.top - 12;
+        if (left + 250 > rect.width) left = Math.max(8, ev.clientX - rect.left - 255);
+        if (top + 95 > rect.height) top = Math.max(8, rect.height - 100);
+        tip.style.left = left + 'px';
+        tip.style.top = top + 'px';
+      }
+
+      function makeScale(win, mode, x0, x1) {
+        var w = x1 - x0;
+        if (mode === 'linear' || win.id !== 'all') {
+          return function (y) { return x0 + ((y - win.min) / (win.max - win.min)) * w; };
+        }
+        var knots = [[-540, 0], [-110, 0.27], [60, 0.44], [285, 0.85], [660, 1.0]];
+        return function (y) {
+          if (y <= knots[0][0]) return x0;
+          for (var i = 0; i < knots.length - 1; i++) {
+            if (y <= knots[i + 1][0]) {
+              var t = (y - knots[i][0]) / (knots[i + 1][0] - knots[i][0]);
+              return x0 + (knots[i][1] + t * (knots[i + 1][1] - knots[i][1])) * w;
+            }
+          }
+          return x1;
+        };
+      }
+
+      function renderTimeline(coins) {
+        var svg = document.getElementById('atlas-tl-svg');
+        var W = 1000, padL = 24, padR = 24, bandTop = 10, bandH = 22, axisY = 210;
+        var win = TL_WINDOWS.find(function (w) { return w.id === state.tlWindow; }) || TL_WINDOWS[0];
+        var xOf = makeScale(win, state.tlScale, padL, W - padR);
+        var html = '';
+
+        HIST_BANDS.forEach(function (b) {
+          var sy = Math.max(b.sy, win.min), ey = Math.min(b.ey, win.max);
+          if (ey <= sy) return;
+          var xA = xOf(sy), xB = xOf(ey), bw = Math.max(1, xB - xA);
+          html += '<rect x="' + xA.toFixed(1) + '" y="' + bandTop + '" width="' + bw.toFixed(1) + '" height="' + bandH + '" fill="' + b.color + '" opacity="0.18" rx="3" />';
+          html += '<rect x="' + xA.toFixed(1) + '" y="' + (bandTop + bandH) + '" width="' + bw.toFixed(1) + '" height="' + (axisY - bandTop - bandH) + '" fill="' + b.color + '" opacity="0.03" />';
+          if (bw > 70) {
+            html += '<text x="' + (xA + bw / 2).toFixed(1) + '" y="' + (bandTop + 15) + '" text-anchor="middle" font-size="11.5" font-weight="500" fill="var(--ink)" opacity="0.88">' + esc(b.label) + '</text>';
+          }
+        });
+
+        html += '<line x1="' + padL + '" y1="' + axisY + '" x2="' + (W - padR) + '" y2="' + axisY + '" stroke="var(--border-strong)" stroke-width="1.2" />';
+        var lastX = -999;
+        ANCHORS.forEach(function (a) {
+          if (a.y < win.min || a.y > win.max) return;
+          var ax = xOf(a.y);
+          if (ax - lastX < 62) return;
+          lastX = ax;
+          html += '<line x1="' + ax.toFixed(1) + '" y1="' + (bandTop + bandH) + '" x2="' + ax.toFixed(1) + '" y2="' + (axisY + 5) + '" stroke="var(--border)" stroke-width="0.8" stroke-dasharray="2,3" opacity="0.7" />';
+          html += '<text x="' + ax.toFixed(1) + '" y="' + (axisY + 20) + '" text-anchor="middle" font-size="11.5" font-family="var(--font-mono)" fill="var(--ink-muted)">' + a.label + '</text>';
+        });
+
+        var vis = coins.filter(function (c) { return c.mid >= win.min && c.mid <= win.max; });
+        var placed = [], nodes = [];
+        var rowBase = axisY - 18, rowStep = 17, minTop = bandTop + bandH + 14;
+        var hlMint = state.hoveredMint || state.selectedMint;
+
+        vis.forEach(function (c) {
+          var cx = xOf(c.mid);
+          var r = c.prov.length > 0 ? 6.8 : 5.4;
+          var cy = rowBase;
+          for (var row = 0; row < 10; row++) {
+            var ty = rowBase - row * rowStep;
+            if (ty < minTop) { cy = minTop; break; }
+            var hit = placed.some(function (p) { return Math.hypot(p.x - cx, p.y - ty) < (p.r + r + 2.6); });
+            if (!hit) { cy = ty; break; }
+          }
+          placed.push({ x: cx, y: cy, r: r });
+          nodes.push({ x: cx, y: cy, r: r, c: c });
+        });
+
+        var focusId = state.hoveredCoinId || state.selectedCoinId;
+        var focusNode = focusId ? nodes.find(function (n) { return n.c.id === focusId; }) : null;
+        if (focusNode) {
+          var fc = focusNode.c;
+          var sx = xOf(Math.max(win.min, fc.sy));
+          var ex = xOf(Math.min(win.max, fc.ey));
+          html += '<line x1="' + sx.toFixed(1) + '" y1="' + focusNode.y.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + focusNode.y.toFixed(1) + '" stroke="' + coinColor(fc) + '" stroke-width="3.5" stroke-linecap="round" opacity="0.7" />';
+          html += '<line x1="' + focusNode.x.toFixed(1) + '" y1="' + focusNode.y.toFixed(1) + '" x2="' + focusNode.x.toFixed(1) + '" y2="' + axisY + '" stroke="' + coinColor(fc) + '" stroke-width="1" stroke-dasharray="2,2" opacity="0.7" />';
+        }
+
+        nodes.forEach(function (n) {
+          var c = n.c;
+          var isSel = state.selectedCoinId === c.id;
+          var matchMint = hlMint && c.mint === hlMint;
+          var op = (hlMint && !matchMint && !isSel) ? 0.22 : 0.95;
+          var fill = coinColor(c);
+          html += '<g class="atlas-tl-dot" data-coin="' + c.id + '" style="cursor:pointer" opacity="' + op + '">';
+          if (isSel || matchMint) {
+            html += '<circle cx="' + n.x.toFixed(1) + '" cy="' + n.y.toFixed(1) + '" r="' + (n.r + 4.5).toFixed(1) + '" fill="' + fill + '" opacity="0.3" />';
+          }
+          html += '<circle cx="' + n.x.toFixed(1) + '" cy="' + n.y.toFixed(1) + '" r="' + n.r.toFixed(1) + '" fill="' + fill + '" stroke="' + (isSel ? 'var(--ink)' : 'var(--bg)') + '" stroke-width="' + (isSel ? 2.2 : 1.2) + '" />';
+          html += '</g>';
+        });
+
+        if (!vis.length) {
+          html += '<text x="500" y="126" text-anchor="middle" font-size="13" fill="var(--ink-muted)">No matching artifacts in this time window</text>';
+        }
+        svg.innerHTML = html;
+
+        var ro = document.getElementById('atlas-tl-readout');
+        if (vis.length) {
+          var minY = Math.min.apply(null, vis.map(function (c) { return c.sy; }));
+          var maxY = Math.max.apply(null, vis.map(function (c) { return c.ey; }));
+          ro.textContent = vis.length + ' shown · ' + fmtYear(minY) + ' – ' + fmtYear(maxY);
+        } else {
+          ro.textContent = '0 artifacts in window';
+        }
+
+        svg.querySelectorAll('.atlas-tl-dot').forEach(function (el) {
+          var id = Number(el.getAttribute('data-coin'));
+          var coin = mapCoins.find(function (x) { return x.id === id; });
+          el.addEventListener('mouseenter', function (ev) {
+            state.hoveredCoinId = id;
+            showTlTip(coin, ev);
+            renderMapMints(coins);
+          });
+          el.addEventListener('mousemove', function (ev) { showTlTip(coin, ev); });
+          el.addEventListener('mouseleave', function () {
+            state.hoveredCoinId = null;
+            document.getElementById('atlas-tl-tip').hidden = true;
+            renderMapMints(coins);
+          });
+          el.addEventListener('click', function () {
+            stopTour();
+            state.selectedCoinId = id;
+            state.selectedMint = coin.mint;
+            renderAll();
+          });
+        });
+      }
+
+      function showTlTip(c, ev) {
+        var tip = document.getElementById('atlas-tl-tip');
+        var wrap = document.getElementById('atlas-tl-wrap');
+        var specs = [];
+        if (c.w != null) specs.push(c.w + ' g');
+        if (c.d != null) specs.push(c.d + ' mm');
+        var specStr = specs.length ? specs.join(' / ') : 'Metrology pending';
+        tip.innerHTML =
+          '<div class="font-display text-base font-semibold text-[var(--ink)]">' + esc(c.title) + '</div>' +
+          '<div class="text-[var(--ink-muted)] mt-0.5">' + esc(c.date) + ' · ' + esc(c.mint) + '</div>' +
+          '<div class="mt-1 pt-1 border-t border-[var(--border)] font-mono-tabular text-[var(--ink-secondary)]">' + esc(c.metalName) + ' · ' + esc(c.grade) + ' · ' + esc(specStr) + '</div>';
+        tip.hidden = false;
+        var rect = wrap.getBoundingClientRect();
+        var left = ev.clientX - rect.left + 12;
+        var top = ev.clientY - rect.top - 78;
+        if (left + 260 > rect.width) left = Math.max(8, ev.clientX - rect.left - 265);
+        if (top < 6) top = ev.clientY - rect.top + 16;
+        tip.style.left = left + 'px';
+        tip.style.top = top + 'px';
+      }
+
+      function renderInspector(coins) {
+        var box = document.getElementById('atlas-inspector');
+        var head = document.getElementById('inspector-heading');
+        var stepper = document.getElementById('atlas-stepper');
+        var selCoin = state.selectedCoinId ? coins.find(function (c) { return c.id === state.selectedCoinId; }) : null;
+
+        if (selCoin) {
+          var prefix = baseUrl.replace(/\/$/, '');
+          head.textContent = 'Artifact Plaque · No. ' + String(selCoin.id).padStart(2, '0');
+          stepper.hidden = false;
+          var sameMint = coins.filter(function (c) { return c.mint === selCoin.mint; });
+          box.innerHTML =
+            '<div class="space-y-4">' +
+              '<a href="' + prefix + '/coin/' + esc(selCoin.slug) + '" class="block coin-vitrine rounded-xl p-5 flex items-center justify-center aspect-[16/10] overflow-hidden border border-[var(--border)] hover:border-[var(--accent)] transition-colors">' +
+                '<img src="' + esc(selCoin.imgMerged) + '" alt="' + esc(selCoin.title) + '" class="max-h-full max-w-full object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.75)]" />' +
+              '</a>' +
+              '<div>' +
+                '<div class="text-xs font-mono-tabular uppercase tracking-wider text-[var(--accent)]">' + esc(selCoin.date) + ' · ' + esc(selCoin.era) + '</div>' +
+                '<h2 class="font-display text-2xl font-semibold text-[var(--ink)] leading-snug mt-0.5">' + esc(selCoin.title) + '</h2>' +
+                '<button type="button" id="btn-fly-mint" class="text-xs text-[var(--ink-secondary)] hover:text-[var(--accent)] underline mt-1 cursor-pointer">' + esc(selCoin.mint) + ' (' + esc(selCoin.modern) + ') — zoom map</button>' +
+              '</div>' +
+              '<div class="grid grid-cols-3 gap-2 text-center text-xs">' +
+                '<div class="rounded-lg border border-[var(--border)] bg-[var(--bg)] py-2 px-1"><div class="text-[var(--ink-muted)]">Metal</div><div class="font-mono-tabular font-medium mt-0.5">' + esc(selCoin.metal) + ' · ' + esc(selCoin.grade) + '</div></div>' +
+                '<div class="rounded-lg border border-[var(--border)] bg-[var(--bg)] py-2 px-1"><div class="text-[var(--ink-muted)]">Weight</div><div class="font-mono-tabular font-medium mt-0.5">' + (selCoin.w != null ? selCoin.w + ' g' : '—') + '</div></div>' +
+                '<div class="rounded-lg border border-[var(--border)] bg-[var(--bg)] py-2 px-1"><div class="text-[var(--ink-muted)]">Diameter</div><div class="font-mono-tabular font-medium mt-0.5">' + (selCoin.d != null ? selCoin.d + ' mm' : '—') + '</div></div>' +
+              '</div>' +
+              '<p class="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">' + esc(selCoin.excerpt) + '</p>' +
+              (selCoin.prov.length ? '<div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs"><div class="text-[11px] uppercase tracking-wider text-[var(--accent)] font-medium mb-1">Documented Pedigree</div><div class="text-[var(--ink)]">ex ' + esc(selCoin.prov.join(' · ex ')) + '</div></div>' : '') +
+              '<div class="flex flex-wrap gap-2 pt-1">' +
+                '<a href="' + prefix + '/coin/' + esc(selCoin.slug) + '" class="flex-1 min-h-[38px] inline-flex items-center justify-center px-3 py-2 rounded-md bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-semibold hover:opacity-92">Read Full Story &amp; Loupe &rarr;</a>' +
+                (sameMint.length > 1 ? '<button type="button" id="btn-all-at-mint" class="min-h-[38px] px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)] text-xs cursor-pointer">All ' + sameMint.length + ' here</button>' : '') +
+              '</div>' +
+            '</div>';
+
+          document.getElementById('btn-fly-mint').addEventListener('click', function () { zoomToMint(selCoin.mint); });
+          var allBtn = document.getElementById('btn-all-at-mint');
+          if (allBtn) {
+            allBtn.addEventListener('click', function () { state.selectedCoinId = null; renderAll(); });
+          }
+          return;
+        }
+
+        stepper.hidden = true;
+
+        if (state.selectedMint) {
+          var mc = coins.filter(function (c) { return c.mint === state.selectedMint; });
+          var mInfo = mapMints[state.selectedMint];
+          if (mc.length && mInfo) {
+            head.textContent = 'Mint Dossier · ' + state.selectedMint;
+            var minY = Math.min.apply(null, mc.map(function (c) { return c.sy; }));
+            var maxY = Math.max.apply(null, mc.map(function (c) { return c.ey; }));
+            box.innerHTML =
+              '<div class="space-y-4">' +
+                '<div class="flex items-start justify-between gap-2">' +
+                  '<div>' +
+                    '<h2 class="font-display text-2xl font-semibold text-[var(--ink)]">' + esc(state.selectedMint) + '</h2>' +
+                    '<p class="text-xs text-[var(--ink-muted)]">' + esc(mInfo[2]) + ' · ' + esc(mInfo[3]) + '</p>' +
+                    '<p class="text-xs font-mono-tabular text-[var(--accent)] mt-1">' + mc.length + ' ' + (mc.length === 1 ? 'artifact' : 'artifacts') + ' · ' + fmtYear(minY) + ' – ' + fmtYear(maxY) + '</p>' +
+                  '</div>' +
+                  '<button type="button" id="btn-clear-mint" class="px-2.5 py-1 rounded border border-[var(--border)] text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer">Clear</button>' +
+                '</div>' +
+                '<div class="space-y-2">' +
+                  mc.map(function (c) {
+                    return (
+                      '<button type="button" data-pick-coin="' + c.id + '" class="w-full text-left p-2.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)] transition-colors flex items-center gap-3 cursor-pointer">' +
+                        '<div class="w-12 h-12 rounded-full coin-vitrine p-1 flex items-center justify-center shrink-0"><img src="' + esc(c.img) + '" alt="" class="max-w-full max-h-full object-contain" /></div>' +
+                        '<div class="min-w-0 flex-1">' +
+                          '<div class="font-display text-base font-semibold text-[var(--ink)] truncate">' + esc(c.title) + '</div>' +
+                          '<div class="text-xs text-[var(--ink-muted)] font-mono-tabular">' + esc(c.date) + ' · ' + esc(c.metal) + ' ' + esc(c.grade) + '</div>' +
+                        '</div>' +
+                      '</button>'
+                    );
+                  }).join('') +
+                '</div>' +
+              '</div>';
+            document.getElementById('btn-clear-mint').addEventListener('click', function () { state.selectedMint = null; renderAll(); });
+            box.querySelectorAll('[data-pick-coin]').forEach(function (b) {
+              b.addEventListener('click', function () {
+                state.selectedCoinId = Number(b.getAttribute('data-pick-coin'));
+                renderAll();
+              });
+            });
+            return;
+          }
+        }
+
+        // Default Museum Overview Plaque
+        head.textContent = 'Atlas Guide';
+        var mints = aggregateMints(coins);
+        var topMints = mints.slice(0, 8);
+        box.innerHTML =
+          '<div class="space-y-5">' +
+            '<p class="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">' +
+              'Select any ancient mint on the Mediterranean map or any artifact dot along the timeline to read its historical essay and metrology. Press <strong class="text-[var(--ink)]">Walk Through History</strong> for a guided tour from 525 BC to AD 641.' +
+            '</p>' +
+            '<div class="space-y-2">' +
+              '<div class="text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)] font-semibold">Most Represented Mints</div>' +
+              topMints.map(function (m) {
+                return (
+                  '<button type="button" data-jump-mint="' + esc(m.name) + '" class="w-full text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)] flex items-center justify-between gap-2 text-xs cursor-pointer transition-colors">' +
+                    '<span class="flex items-center gap-2 min-w-0">' +
+                      '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + (ERA_COLORS[m.primaryEra] || 'var(--accent)') + '"></span>' +
+                      '<span class="font-medium text-[var(--ink)] truncate">' + esc(m.name) + '</span>' +
+                      '<span class="text-[var(--ink-muted)] truncate hidden sm:inline">· ' + esc(m.region) + '</span>' +
+                    '</span>' +
+                    '<span class="font-mono-tabular text-[var(--ink-secondary)] shrink-0">' + m.coins.length + '</span>' +
+                  '</button>'
+                );
+              }).join('') +
+            '</div>' +
+          '</div>';
+
+        box.querySelectorAll('[data-jump-mint]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var mName = b.getAttribute('data-jump-mint');
+            state.selectedMint = mName;
+            var mc = coins.filter(function (c) { return c.mint === mName; });
+            state.selectedCoinId = mc.length === 1 ? mc[0].id : null;
+            zoomToMint(mName);
+            renderAll();
+          });
+        });
+      }
+
+      function renderControls() {
+        document.querySelectorAll('.atlas-era-btn').forEach(function (b) {
+          var active = b.getAttribute('data-era') === state.era;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'atlas-era-btn shrink-0 min-h-[30px] px-3 py-1 rounded-full text-xs font-medium border border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] cursor-pointer'
+            : 'atlas-era-btn shrink-0 min-h-[30px] px-3 py-1 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--bg)] text-[var(--ink-secondary)] hover:border-[var(--accent)] cursor-pointer';
+        });
+
+        var rWrap = document.getElementById('atlas-region-pills');
+        rWrap.innerHTML = REGIONS.map(function (r) {
+          var active = state.regionView === r.id;
+          return '<button type="button" data-reg="' + r.id + '" class="shrink-0 px-2.5 py-1 rounded-md text-xs border cursor-pointer ' +
+            (active ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-medium' : 'border-[var(--border)] bg-[var(--bg)] text-[var(--ink-secondary)] hover:text-[var(--ink)]') +
+            '">' + esc(r.label) + '</button>';
+        }).join('');
+        rWrap.querySelectorAll('[data-reg]').forEach(function (b) {
+          b.addEventListener('click', function () { setRegionView(b.getAttribute('data-reg')); });
+        });
+
+        var twWrap = document.getElementById('atlas-tl-windows');
+        twWrap.innerHTML = TL_WINDOWS.map(function (w) {
+          var active = state.tlWindow === w.id;
+          return '<button type="button" data-win="' + w.id + '" class="shrink-0 px-2 py-1 rounded-md text-xs border cursor-pointer ' +
+            (active ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-medium' : 'border-[var(--border)] bg-[var(--bg)] text-[var(--ink-secondary)] hover:text-[var(--ink)]') +
+            '">' + esc(w.label) + '</button>';
+        }).join('');
+        twWrap.querySelectorAll('[data-win]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            state.tlWindow = b.getAttribute('data-win');
+            renderControls();
+            renderTimeline(getFiltered());
+          });
+        });
+
+        var sb = document.getElementById('atlas-scale-bal');
+        var sl = document.getElementById('atlas-scale-lin');
+        sb.className = 'px-2.5 py-1 cursor-pointer ' + (state.tlScale === 'balanced' ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-medium' : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]');
+        sl.className = 'px-2.5 py-1 border-l border-[var(--border)] cursor-pointer ' + (state.tlScale === 'linear' ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-medium' : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]');
+      }
+
+      function renderAll() {
+        var coins = getFiltered();
+        var mints = aggregateMints(coins);
+        document.getElementById('atlas-kpi').textContent = coins.length + ' coins · ' + mints.length + ' mints';
+        var present = ERA_ORDER.filter(function (e) { return coins.some(function (c) { return c.era === e; }); });
+        document.getElementById('atlas-legend').innerHTML = present.map(function (e) {
+          return '<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:' + ERA_COLORS[e] + '"></span><span>' + esc(e) + '</span></span>';
+        }).join('');
+        renderControls();
+        renderMapMints(coins);
+        renderTimeline(coins);
+        renderInspector(coins);
+      }
+
+      // Hybrid Audio Guide: Tier 1 Static HTML5 <audio> + Tier 2 Fixed Web Speech API Fallback
+      var hasSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+      var hasStaticAudio = Array.isArray(audioFormats) && audioFormats.length > 0 && Array.isArray(audioCoinIds) && audioCoinIds.length > 0;
+      var audioCoinSet = {};
+      if (Array.isArray(audioCoinIds)) {
+        audioCoinIds.forEach(function (id) { audioCoinSet[id] = true; });
+      }
+      var tourAudio = typeof window !== 'undefined' && typeof window.Audio === 'function' ? new window.Audio() : null;
+      var preloadAudio = typeof window !== 'undefined' && typeof window.Audio === 'function' ? new window.Audio() : null;
+      if (tourAudio) tourAudio.preload = 'auto';
+      if (preloadAudio) preloadAudio.preload = 'auto';
+
+      var selectedVoice = null;
+      var activeUtterance = null;
+      var speechToken = 0;
+      var activeAudioCoinId = null;
+      var activeAudioMode = 'none'; // 'audio' | 'speech' | 'none'
+
+      var FORMAT_MIME = {
+        ogg: 'audio/ogg; codecs="opus"',
+        mp4: 'audio/mp4; codecs="opus"',
+        m4a: 'audio/mp4; codecs="mp4a.40.2"',
+      };
+
+      function getSupportedFormats() {
+        if (!tourAudio || !hasStaticAudio) return [];
+        var scored = [];
+        audioFormats.forEach(function (ext, idx) {
+          var mime = FORMAT_MIME[ext];
+          if (!mime) return;
+          var support = '';
+          try {
+            support = tourAudio.canPlayType(mime) || '';
+          } catch (e) {}
+          var rank = support === 'probably' ? 3 : support === 'maybe' ? 2 : 1;
+          // Prefer exact-duration AAC (.m4a) when equally supported, Opus (.mp4/.ogg) as fallback/unbranded Chromium codec
+          var pref = ext === 'm4a' ? 0.3 : ext === 'ogg' ? 0.2 : 0.1;
+          scored.push({ ext: ext, rank: rank + pref, idx: idx });
+        });
+        scored.sort(function (a, b) { return b.rank - a.rank || a.idx - b.idx; });
+        return scored.map(function (s) { return s.ext; });
+      }
+
+      var preferredAudioFormats = getSupportedFormats();
+
+      function audioUrlFor(coinId, ext) {
+        return baseUrl.replace(/\/$/, '') + '/audio/coin-' + coinId + '.' + ext;
+      }
+
+      if (!hasStaticAudio && !hasSpeech) {
+        var ac = document.getElementById('tour-audio-controls');
+        if (ac) ac.hidden = true;
+      }
+
+      function pickVoice() {
+        if (!hasSpeech) return null;
+        var voices = [];
+        try {
+          voices = window.speechSynthesis.getVoices() || [];
+        } catch (e) {
+          return null;
+        }
+        var enVoices = voices.filter(function (v) { return /^en(-|_|$)/i.test(v.lang || ''); });
+        if (!enVoices.length) return null;
+
+        function scoreVoice(v) {
+          var name = v.name || '';
+          var s = 0;
+          if (v.localService) s += 100;
+          if (/natural|neural/i.test(name)) s += 50;
+          if (/enhanced|premium/i.test(name)) s += 40;
+          if (/^(daniel|samantha|karen|moira|arthur|serena)\b/i.test(name)) s += 30;
+          if (/^en-GB/i.test(v.lang || '')) s += 8;
+          if (/^en-US|^en-CA/i.test(v.lang || '')) s += 6;
+          if (v.default) s += 2;
+          return s;
+        }
+
+        enVoices.sort(function (a, b) { return scoreVoice(b) - scoreVoice(a); });
+        selectedVoice = enVoices[0];
+        return selectedVoice;
+      }
+
+      if (hasSpeech) {
+        pickVoice();
+        if (typeof window.speechSynthesis.addEventListener === 'function') {
+          window.speechSynthesis.addEventListener('voiceschanged', pickVoice);
+        } else {
+          window.speechSynthesis.onvoiceschanged = pickVoice;
+        }
+      }
+
+      function setSpeakingBadge(visible, label) {
+        var badge = document.getElementById('tour-speaking-badge');
+        if (!badge) return;
+        badge.textContent = label || 'Audio Guide · Speaking';
+        badge.hidden = !visible;
+      }
+
+      function setPulseActive(active) {
+        var dot = document.getElementById('tour-pulse-dot');
+        if (!dot) return;
+        dot.classList.toggle('animate-pulse', active);
+        dot.classList.toggle('opacity-50', !active);
+      }
+
+      function clearTourTimers() {
+        if (state.tourTimer) {
+          clearTimeout(state.tourTimer);
+          state.tourTimer = null;
+        }
+        if (state.speechFallbackTimer) {
+          clearTimeout(state.speechFallbackTimer);
+          state.speechFallbackTimer = null;
+        }
+      }
+
+      function resetTourAudio() {
+        if (!tourAudio) return;
+        tourAudio.onplaying = null;
+        tourAudio.onended = null;
+        tourAudio.onerror = null;
+        try {
+          tourAudio.pause();
+          tourAudio.removeAttribute('src');
+          tourAudio.load();
+        } catch (e) {}
+        activeAudioCoinId = null;
+      }
+
+      function cancelSpeech() {
+        speechToken++;
+        activeAudioMode = 'none';
+        activeUtterance = null;
+        clearTourTimers();
+        resetTourAudio();
+        setSpeakingBadge(false);
+        if (hasSpeech) {
+          try {
+            if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+              window.speechSynthesis.cancel();
+            }
+          } catch (e) {}
+        }
+      }
+
+      window.addEventListener('pagehide', cancelSpeech);
+      window.addEventListener('beforeunload', cancelSpeech);
+
+      function preloadNextCoinAudio(coins, idx) {
+        if (!preloadAudio || !preferredAudioFormats.length) return;
+        var next = coins[idx + 1];
+        if (!next || !audioCoinSet[next.id]) return;
+        try {
+          preloadAudio.src = audioUrlFor(next.id, preferredAudioFormats[0]);
+        } catch (e) {}
+      }
+
+      function playStaticAudio(coin, token, onComplete, onFallback) {
+        if (!tourAudio || !audioCoinSet[coin.id] || !preferredAudioFormats.length) {
+          onFallback();
+          return;
+        }
+
+        var fmtIndex = 0;
+        activeAudioMode = 'audio';
+        activeAudioCoinId = coin.id;
+
+        function tryFormat() {
+          if (token !== speechToken) return;
+          if (fmtIndex >= preferredAudioFormats.length) {
+            resetTourAudio();
+            activeAudioMode = 'none';
+            onFallback();
+            return;
+          }
+
+          var ext = preferredAudioFormats[fmtIndex++];
+          var url = audioUrlFor(coin.id, ext);
+          var advanced = false;
+
+          function failCurrent() {
+            if (advanced || token !== speechToken) return;
+            advanced = true;
+            setSpeakingBadge(false);
+            tryFormat();
+          }
+
+          tourAudio.onplaying = function () {
+            if (token === speechToken) setSpeakingBadge(true, 'Audio Guide · Speaking');
+          };
+          tourAudio.onended = function () {
+            if (token !== speechToken) return;
+            setSpeakingBadge(false);
+            activeAudioMode = 'none';
+            onComplete();
+          };
+          tourAudio.onerror = function () {
+            failCurrent();
+          };
+
+          try {
+            tourAudio.src = url;
+            tourAudio.currentTime = 0;
+            tourAudio.playbackRate = state.tourRate || 1;
+            var playPromise = tourAudio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(function (err) {
+                if (token !== speechToken) return;
+                if (err && err.name === 'AbortError') return;
+                if (err && err.name === 'NotAllowedError') {
+                  state.tourPaused = true;
+                  document.getElementById('tour-pause-btn').textContent = 'Resume';
+                  setPulseActive(false);
+                  setSpeakingBadge(true, 'Press Resume for audio');
+                  return;
+                }
+                failCurrent();
+              });
+            }
+          } catch (e) {
+            failCurrent();
+          }
+        }
+
+        tryFormat();
+      }
+
+      function speakChunks(chunks, token, onComplete) {
+        if (!hasSpeech || !chunks || !chunks.length) {
+          onComplete();
+          return;
+        }
+        if (!selectedVoice) pickVoice();
+
+        activeAudioMode = 'speech';
+        var wasActive = false;
+        try {
+          wasActive = Boolean(window.speechSynthesis.speaking || window.speechSynthesis.pending);
+          if (wasActive) window.speechSynthesis.cancel();
+        } catch (e) {}
+
+        var totalWords = chunks.join(' ').trim().split(/\s+/).filter(Boolean).length;
+        var rate = state.tourRate || 1;
+        var fallbackMs = Math.max(12000, Math.round((totalWords / (1.8 * rate)) * 1000) + 6000);
+        var finished = false;
+
+        function finishOnce() {
+          if (finished || token !== speechToken) return;
+          finished = true;
+          activeUtterance = null;
+          activeAudioMode = 'none';
+          if (state.speechFallbackTimer) {
+            clearTimeout(state.speechFallbackTimer);
+            state.speechFallbackTimer = null;
+          }
+          setSpeakingBadge(false);
+          onComplete();
+        }
+
+        state.speechFallbackTimer = setTimeout(finishOnce, fallbackMs);
+
+        function speakIndex(i, retriedDefaultVoice) {
+          if (finished || token !== speechToken) return;
+          if (i >= chunks.length) {
+            finishOnce();
+            return;
+          }
+          var utter;
+          try {
+            utter = new window.SpeechSynthesisUtterance(chunks[i]);
+          } catch (e) {
+            finishOnce();
+            return;
+          }
+          activeUtterance = utter;
+          var usedCustomVoice = Boolean(!retriedDefaultVoice && selectedVoice);
+          if (usedCustomVoice) {
+            utter.voice = selectedVoice;
+            utter.lang = selectedVoice.lang || 'en-US';
+          } else {
+            utter.voice = null;
+            utter.lang = 'en-US';
+          }
+          utter.rate = rate;
+
+          utter.onstart = function () {
+            if (token === speechToken) setSpeakingBadge(true, 'Audio Guide · Speaking');
+          };
+          utter.onend = function () {
+            if (token !== speechToken) return;
+            speakIndex(i + 1, false);
+          };
+          utter.onerror = function (ev) {
+            if (token !== speechToken) return;
+            var err = ev && ev.error;
+            if (err === 'canceled' || err === 'interrupted') {
+              setSpeakingBadge(false);
+              return;
+            }
+            if (usedCustomVoice) {
+              speakIndex(i, true);
+              return;
+            }
+            finishOnce();
+          };
+
+          try {
+            window.speechSynthesis.speak(utter);
+            if (typeof window.speechSynthesis.resume === 'function') {
+              window.speechSynthesis.resume();
+            }
+          } catch (e) {
+            finishOnce();
+          }
+        }
+
+        if (wasActive) {
+          setTimeout(function () { speakIndex(0, false); }, 120);
+        } else {
+          speakIndex(0, false);
+        }
+      }
+
+      function scheduleNextStop(delayMs) {
+        if (state.tourTimer) {
+          clearTimeout(state.tourTimer);
+          state.tourTimer = null;
+        }
+        state.tourTimer = setTimeout(function () {
+          state.tourTimer = null;
+          if (!state.tourActive || state.tourPaused) return;
+          var list = getFiltered();
+          if (state.tourIdx >= list.length - 1) {
+            stopTour();
+            return;
+          }
+          state.tourIdx++;
+          showTourStop(true);
+        }, delayMs);
+      }
+
+      // Walk Through History
+      function showTourStop(autoAdvanceAfter) {
+        var coins = getFiltered();
+        if (!coins.length) { stopTour(); return; }
+        state.tourIdx = (state.tourIdx + coins.length) % coins.length;
+        var c = coins[state.tourIdx];
+        state.selectedCoinId = c.id;
+        state.selectedMint = c.mint;
+        document.getElementById('tour-stop-meta').textContent = c.date + ' · ' + c.mint;
+        document.getElementById('tour-stop-title').textContent = c.title;
+        document.getElementById('tour-stop-story').textContent = c.storySnippet || c.excerpt;
+        document.getElementById('tour-counter').textContent = (state.tourIdx + 1) + ' / ' + coins.length;
+        var af = document.getElementById('tour-autofollow');
+        if (af && af.checked) {
+          var m = mapMints[c.mint];
+          if (m) {
+            var xy = proj(m[1], m[0]);
+            var vw = 440, vh = 222;
+            state.regionView = 'custom';
+            state.vb = {
+              x: Math.max(0, Math.min(MAP_W - vw, xy[0] - vw / 2)),
+              y: Math.max(0, Math.min(MAP_H - vh, xy[1] - vh / 2)),
+              w: vw,
+              h: vh,
+            };
+            applyViewBox();
+          }
+        }
+        renderAll();
+
+        cancelSpeech();
+
+        var narrEl = document.getElementById('tour-narration');
+        var readAloud = Boolean((hasStaticAudio || hasSpeech) && narrEl && narrEl.checked);
+        if (readAloud) {
+          var token = speechToken;
+          var afterNarration = function () {
+            if (token !== speechToken) return;
+            if (autoAdvanceAfter && state.tourActive && !state.tourPaused) {
+              scheduleNextStop(1200);
+            }
+          };
+          preloadNextCoinAudio(coins, state.tourIdx);
+          playStaticAudio(c, token, afterNarration, function () {
+            if (token !== speechToken) return;
+            if (hasSpeech) {
+              speakChunks(c.narration, token, afterNarration);
+            } else if (autoAdvanceAfter && state.tourActive && !state.tourPaused) {
+              scheduleNextStop(3400);
+            }
+          });
+        } else if (autoAdvanceAfter && state.tourActive && !state.tourPaused) {
+          scheduleNextStop(3400);
+        }
+      }
+
+      function startTour() {
+        var coins = getFiltered();
+        if (!coins.length) return;
+        state.tourActive = true;
+        state.tourPaused = false;
+        state.tlWindow = 'all';
+        var cur = state.selectedCoinId ? coins.findIndex(function (c) { return c.id === state.selectedCoinId; }) : -1;
+        state.tourIdx = cur >= 0 ? cur : 0;
+        document.getElementById('tour-banner').hidden = false;
+        document.getElementById('tour-icon').innerHTML = '&#9632;';
+        document.getElementById('tour-label').textContent = 'Stop Tour';
+        document.getElementById('tour-pause-btn').textContent = 'Pause';
+        setPulseActive(true);
+        showTourStop(true);
+      }
+
+      function pauseTour() {
+        if (!state.tourActive || state.tourPaused) return;
+        state.tourPaused = true;
+        clearTourTimers();
+        var coins = getFiltered();
+        var curCoin = coins[state.tourIdx];
+        if (tourAudio && activeAudioMode === 'audio' && curCoin && activeAudioCoinId === curCoin.id && tourAudio.src && !tourAudio.ended) {
+          try {
+            tourAudio.pause();
+          } catch (e) {}
+          setSpeakingBadge(false);
+        } else {
+          cancelSpeech();
+        }
+        document.getElementById('tour-pause-btn').textContent = 'Resume';
+        setPulseActive(false);
+      }
+
+      function resumeTour() {
+        if (!state.tourActive || !state.tourPaused) return;
+        state.tourPaused = false;
+        document.getElementById('tour-pause-btn').textContent = 'Pause';
+        setPulseActive(true);
+
+        var coins = getFiltered();
+        var curCoin = coins[state.tourIdx];
+        var narrEl = document.getElementById('tour-narration');
+        var readAloud = Boolean((hasStaticAudio || hasSpeech) && narrEl && narrEl.checked);
+        if (
+          readAloud &&
+          tourAudio &&
+          curCoin &&
+          activeAudioCoinId === curCoin.id &&
+          tourAudio.src &&
+          tourAudio.paused &&
+          !tourAudio.ended
+        ) {
+          activeAudioMode = 'audio';
+          tourAudio.playbackRate = state.tourRate || 1;
+          var p = tourAudio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(function (err) {
+              if (err && err.name === 'AbortError') return;
+              showTourStop(true);
+            });
+          }
+          return;
+        }
+        showTourStop(true);
+      }
+
+      function stopTour() {
+        cancelSpeech();
+        state.tourActive = false;
+        state.tourPaused = false;
+        document.getElementById('tour-banner').hidden = true;
+        document.getElementById('tour-icon').innerHTML = '&#9654;';
+        document.getElementById('tour-label').textContent = 'Walk Through History';
+        document.getElementById('tour-pause-btn').textContent = 'Pause';
+        setPulseActive(true);
+        renderMapMints(getFiltered());
+      }
+
+      // Pan & Zoom
+      function initPanZoom() {
+        var svg = document.getElementById('atlas-svg');
+        var drag = false, startPt = null, startVb = null;
+        function zoomAt(factor, cx, cy) {
+          var rect = svg.getBoundingClientRect();
+          var rx = (cx - rect.left) / rect.width, ry = (cy - rect.top) / rect.height;
+          var nw = Math.max(150, Math.min(MAP_W, state.vb.w * factor));
+          var nh = nw * (MAP_H / MAP_W);
+          var mx = state.vb.x + rx * state.vb.w, my = state.vb.y + ry * state.vb.h;
+          state.vb.x = Math.max(0, Math.min(MAP_W - nw, mx - rx * nw));
+          state.vb.y = Math.max(0, Math.min(MAP_H - nh, my - ry * nh));
+          state.vb.w = nw; state.vb.h = nh;
+          state.regionView = nw >= MAP_W - 2 ? 'all' : 'custom';
+          renderControls();
+          applyViewBox();
+        }
+        svg.addEventListener('wheel', function (e) { e.preventDefault(); zoomAt(e.deltaY > 0 ? 1.18 : 0.84, e.clientX, e.clientY); }, { passive: false });
+        svg.addEventListener('pointerdown', function (e) {
+          if (e.target.closest('.atlas-mint-node')) return;
+          drag = true; startPt = { x: e.clientX, y: e.clientY }; startVb = { x: state.vb.x, y: state.vb.y, w: state.vb.w, h: state.vb.h };
+          svg.setPointerCapture(e.pointerId);
+        });
+        svg.addEventListener('pointermove', function (e) {
+          if (!drag) return;
+          var rect = svg.getBoundingClientRect();
+          var dx = ((e.clientX - startPt.x) / rect.width) * startVb.w;
+          var dy = ((e.clientY - startPt.y) / rect.height) * startVb.h;
+          state.vb.x = Math.max(0, Math.min(MAP_W - startVb.w, startVb.x - dx));
+          state.vb.y = Math.max(0, Math.min(MAP_H - startVb.h, startVb.y - dy));
+          applyViewBox();
+        });
+        var up = function () { drag = false; };
+        svg.addEventListener('pointerup', up);
+        svg.addEventListener('pointercancel', up);
+
+        document.getElementById('atlas-zoom-in').addEventListener('click', function () {
+          var r = svg.getBoundingClientRect(); zoomAt(0.75, r.left + r.width / 2, r.top + r.height / 2);
+        });
+        document.getElementById('atlas-zoom-out').addEventListener('click', function () {
+          var r = svg.getBoundingClientRect(); zoomAt(1.33, r.left + r.width / 2, r.top + r.height / 2);
+        });
+        document.getElementById('atlas-zoom-fit').addEventListener('click', function () { setRegionView('all'); });
+      }
+
+      // Wire events
+      document.querySelectorAll('.atlas-era-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (state.tourActive) stopTour();
+          state.era = b.getAttribute('data-era');
+          state.selectedCoinId = null; state.selectedMint = null;
+          renderAll();
+        });
+      });
+      document.getElementById('atlas-metal').addEventListener('change', function (e) {
+        if (state.tourActive) stopTour();
+        state.metal = e.target.value;
+        renderAll();
+      });
+      document.getElementById('atlas-tray').addEventListener('change', function (e) {
+        if (state.tourActive) stopTour();
+        state.tray = e.target.value;
+        renderAll();
+      });
+      document.getElementById('atlas-color-by').addEventListener('change', function (e) { state.colorBy = e.target.value; renderTimeline(getFiltered()); });
+      document.getElementById('atlas-scale-bal').addEventListener('click', function () { state.tlScale = 'balanced'; renderControls(); renderTimeline(getFiltered()); });
+      document.getElementById('atlas-scale-lin').addEventListener('click', function () { state.tlScale = 'linear'; renderControls(); renderTimeline(getFiltered()); });
+
+      document.getElementById('btn-tour').addEventListener('click', function () { if (state.tourActive) stopTour(); else startTour(); });
+      document.getElementById('tour-stop-btn').addEventListener('click', stopTour);
+      document.getElementById('tour-pause-btn').addEventListener('click', function () { if (state.tourPaused) resumeTour(); else pauseTour(); });
+      document.getElementById('tour-prev').addEventListener('click', function () { state.tourIdx--; showTourStop(!state.tourPaused); });
+      document.getElementById('tour-next').addEventListener('click', function () { state.tourIdx++; showTourStop(!state.tourPaused); });
+
+      var tourNarrEl = document.getElementById('tour-narration');
+      if (tourNarrEl) {
+        tourNarrEl.addEventListener('change', function (e) {
+          if (!state.tourActive) return;
+          if (!e.target.checked) {
+            cancelSpeech();
+            if (!state.tourPaused) scheduleNextStop(3400);
+          } else {
+            showTourStop(!state.tourPaused);
+          }
+        });
+      }
+
+      var tourRateEl = document.getElementById('tour-rate');
+      if (tourRateEl) {
+        tourRateEl.addEventListener('change', function (e) {
+          state.tourRate = parseFloat(e.target.value) || 1;
+          var narr = document.getElementById('tour-narration');
+          if (!state.tourActive || !narr || !narr.checked) return;
+          if (tourAudio && activeAudioMode === 'audio' && tourAudio.src && !tourAudio.ended) {
+            tourAudio.playbackRate = state.tourRate;
+            return;
+          }
+          showTourStop(!state.tourPaused);
+        });
+      }
+
+      function stepCoin(delta) {
+        var coins = getFiltered();
+        if (!coins.length) return;
+        var idx = coins.findIndex(function (c) { return c.id === state.selectedCoinId; });
+        var next = coins[(idx + delta + coins.length) % coins.length];
+        state.selectedCoinId = next.id;
+        state.selectedMint = next.mint;
+        renderAll();
+      }
+      document.getElementById('atlas-prev-coin').addEventListener('click', function () { stepCoin(-1); });
+      document.getElementById('atlas-next-coin').addEventListener('click', function () { stepCoin(1); });
+
+      document.getElementById('btn-atlas-reset').addEventListener('click', function () {
+        stopTour();
+        state.era = 'ALL'; state.metal = 'ALL'; state.tray = 'ALL';
+        state.selectedMint = null; state.selectedCoinId = null;
+        state.tlWindow = 'all'; state.tlScale = 'balanced';
+        document.getElementById('atlas-metal').value = 'ALL';
+        document.getElementById('atlas-tray').value = 'ALL';
+        setRegionView('all');
+        renderAll();
+      });
+
+      // Hydrate from URL params (?mint=Corinth&coin=42)
+      buildBaseMap();
+      initPanZoom();
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var qMint = params.get('mint');
+        var qCoin = params.get('coin');
+        if (qCoin) {
+          var found = mapCoins.find(function (c) { return String(c.id) === qCoin; });
+          if (found) {
+            state.selectedCoinId = found.id;
+            state.selectedMint = found.mint;
+            zoomToMint(found.mint);
+          }
+        } else if (qMint && mapMints[qMint]) {
+          state.selectedMint = qMint;
+          zoomToMint(qMint);
+        }
+      } catch (e) {}
+
+      renderAll();
+    })();
+  </script>
+</BaseLayout>

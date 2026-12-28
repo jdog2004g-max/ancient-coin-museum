@@ -1,0 +1,193 @@
+@import "tailwindcss";
+
+/*
+ * Modern CSS Color-Scheme Architecture (Museum Case Dark default + Archival Catalogue Light)
+ * Uses native `color-scheme` and `light-dark()` synced to `<meta name="color-scheme">`.
+ */
+:root {
+  color-scheme: dark;
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  /* Surfaces */
+  --bg:            light-dark(#f6f2ea, #0d0c0a);
+  --bg-elevated:   light-dark(#ffffff, #151310);
+  --bg-case:       light-dark(#ece6da, #1a1713);
+  --bg-mat:        light-dark(#1a1713, #110f0c);
+  --bg-mat-subtle: light-dark(#ede7dc, #171411);
+
+  /* Borders */
+  --border:        light-dark(#d8cfc0, #2a251e);
+  --border-strong: light-dark(#bfb39f, #3d352a);
+
+  /* Ink */
+  --ink:           light-dark(#1a1714, #eee8dd);
+  --ink-secondary: light-dark(#4e463c, #b5aa99);
+  --ink-muted:     light-dark(#6c6255, #8f8474);
+
+  /* Curatorial Accents */
+  --accent:        light-dark(#8b6320, #cba868);
+  --accent-soft:   light-dark(#f0e4cd, #2b2316);
+  --accent-ink:    light-dark(#ffffff, #14110c);
+
+  /* Era / Civilization Palette (readable on both themes) */
+  --era-greek:     light-dark(#245a73, #6ca8c7);
+  --era-magna:     light-dark(#6b4c8a, #b08fd4);
+  --era-republic:  light-dark(#943b31, #d87a6e);
+  --era-empire:    light-dark(#8b6320, #d4ae6a);
+  --era-egyptian:  light-dark(#2e6b58, #6bb59b);
+  --era-pontic:    light-dark(#7d4d2c, #c98f63);
+  --era-persian:   light-dark(#9e6b18, #e0b25c);
+  --era-byzantine: light-dark(#733659, #cc82ab);
+
+  /* Metal Accents */
+  --metal-ar:      light-dark(#566370, #c8d0d8);
+  --metal-ae:      light-dark(#7c522c, #c28e5c);
+  --metal-bi:      light-dark(#5d5a69, #a9a4b8);
+  --metal-av:      light-dark(#9c7316, #e5bf5c);
+
+  /* Typography */
+  --font-serif: "Cormorant Garamond", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-sans:  "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono:  "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    margin: 0;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
+  }
+
+  :where(a:any-link, button, input, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+/* Visually hidden utility (accessible skip link & SR-only text) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Museum Case Spotlight Matting behind Coin Photography */
+.coin-vitrine {
+  background: radial-gradient(circle at 50% 45%, #26221b 0%, #14120f 62%, #0c0b09 100%);
+  position: relative;
+}
+
+.coin-vitrine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.55);
+}
+
+/* Native Modal Dialog Scroll Containment (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  max-width: min(94vw, 1120px);
+  max-height: 92vh;
+  border-radius: 0.75rem;
+  overflow: auto;
+}
+
+dialog::backdrop {
+  background: rgba(8, 7, 6, 0.86);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Theme toggle icon branching without JS-only dark classes */
+.theme-show-when-dark {
+  display: inline-flex;
+}
+.theme-show-when-light {
+  display: none;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-show-when-dark {
+  display: none;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-show-when-light {
+  display: inline-flex;
+}
+
+/* Subtle editorial rule */
+.museum-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--border-strong) 18%, var(--border-strong) 82%, transparent 100%);
+}
+
+/* Hide scrollbars on horizontal filter rails cleanly */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

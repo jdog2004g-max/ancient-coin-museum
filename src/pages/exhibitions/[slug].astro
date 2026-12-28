@@ -1,0 +1,146 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CoinCard from '../../components/CoinCard.astro';
+import {
+  allCoins,
+  CURATED_EXHIBITIONS,
+  getExhibitionCoins,
+  withBase,
+  type CuratedExhibition,
+} from '../../lib/museum';
+
+export function getStaticPaths() {
+  return CURATED_EXHIBITIONS.map((exhibition) => ({
+    params: { slug: exhibition.slug },
+    props: { exhibition },
+  }));
+}
+
+interface Props {
+  exhibition: CuratedExhibition;
+}
+
+const { exhibition } = Astro.props;
+const coins = getExhibitionCoins(exhibition);
+const lead = allCoins.find((c) => c.id === exhibition.featuredCoinId) ?? coins[0];
+const mintCount = new Set(coins.map((c) => c.mint)).size;
+const metals = Array.from(new Set(coins.map((c) => c.metal_name)));
+
+const currentIdx = CURATED_EXHIBITIONS.findIndex((e) => e.slug === exhibition.slug);
+const prevEx = CURATED_EXHIBITIONS[(currentIdx - 1 + CURATED_EXHIBITIONS.length) % CURATED_EXHIBITIONS.length];
+const nextEx = CURATED_EXHIBITIONS[(currentIdx + 1) % CURATED_EXHIBITIONS.length];
+---
+
+<BaseLayout
+  title={`${exhibition.title} — ${exhibition.roomNumber}`}
+  description={`${exhibition.subtitle}. ${exhibition.curatorialEssay[0]}`}
+  ogImage={lead?.images.merged ?? lead?.images.obverse}
+  activeNav="exhibitions"
+>
+  <!-- Gallery Room Header -->
+  <section class="border-b border-[var(--border)] bg-[var(--bg-elevated)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <nav aria-label="Breadcrumb" class="text-xs text-[var(--ink-muted)] mb-6 flex items-center gap-2">
+        <a href={withBase('/')} class="hover:text-[var(--accent)]">Entrance</a>
+        <span aria-hidden="true">/</span>
+        <a href={withBase('/exhibitions')} class="hover:text-[var(--accent)]">Exhibitions</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-[var(--ink-secondary)]">{exhibition.roomNumber}</span>
+      </nav>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="text-xs uppercase tracking-[0.2em] text-[var(--accent)] font-medium">
+            {exhibition.roomNumber} · {exhibition.dateSpan}
+          </div>
+          <h1 class="font-display text-4xl sm:text-5xl font-medium text-[var(--ink)] leading-tight">
+            {exhibition.title}
+          </h1>
+          <p class="font-display italic text-xl text-[var(--ink-secondary)]">
+            {exhibition.subtitle}
+          </p>
+
+          <div class="space-y-4 pt-3 text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed">
+            {exhibition.curatorialEssay.map((para) => (
+              <p>{para}</p>
+            ))}
+          </div>
+
+          <dl class="pt-5 mt-5 border-t border-[var(--border)] flex flex-wrap gap-8 text-xs">
+            <div>
+              <dt class="uppercase tracking-[0.14em] text-[var(--ink-muted)]">Artifacts</dt>
+              <dd class="font-mono-tabular text-base font-medium text-[var(--ink)] mt-0.5">{coins.length}</dd>
+            </div>
+            <div>
+              <dt class="uppercase tracking-[0.14em] text-[var(--ink-muted)]">Mints Represented</dt>
+              <dd class="font-mono-tabular text-base font-medium text-[var(--ink)] mt-0.5">{mintCount}</dd>
+            </div>
+            <div>
+              <dt class="uppercase tracking-[0.14em] text-[var(--ink-muted)]">Metals</dt>
+              <dd class="text-base font-medium text-[var(--ink)] mt-0.5">{metals.join(', ')}</dd>
+            </div>
+          </dl>
+        </div>
+
+        {lead && (
+          <div class="lg:col-span-5">
+            <a href={withBase(`/coin/${lead.slug}`)} class="block rounded-xl overflow-hidden border border-[var(--border)] hover:border-[var(--accent)] transition-colors bg-[var(--bg)]">
+              <div class="coin-vitrine aspect-[4/3] p-6 flex items-center justify-center">
+                <img
+                  src={lead.images.merged ?? lead.images.obverse}
+                  alt={lead.title}
+                  width="520"
+                  height="360"
+                  fetchpriority="high"
+                  decoding="async"
+                  class="max-h-full max-w-full object-contain drop-shadow-[0_14px_26px_rgba(0,0,0,0.75)]"
+                />
+              </div>
+              <div class="p-4 border-t border-[var(--border)]">
+                <div class="text-[11px] uppercase tracking-[0.16em] text-[var(--accent)]">Keynote Artifact</div>
+                <div class="font-display text-lg font-semibold text-[var(--ink)] mt-0.5">{lead.title}</div>
+                <div class="text-xs text-[var(--ink-muted)] mt-0.5">{lead.date_label} · {lead.mint}</div>
+              </div>
+            </a>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Artifacts in Chronological Order -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-display text-2xl sm:text-3xl font-medium text-[var(--ink)]">
+        Gallery Artifacts ({coins.length})
+      </h2>
+      <span class="text-xs text-[var(--ink-muted)]">Hover any coin to view reverse · Ordered chronologically</span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      {coins.map((coin) => (
+        <CoinCard coin={coin} />
+      ))}
+    </div>
+
+    <!-- Adjacent Gallery Rooms -->
+    <nav aria-label="Adjacent exhibitions" class="pt-10 mt-10 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <a
+        href={withBase(`/exhibitions/${prevEx.slug}`)}
+        class="p-5 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] hover:border-[var(--accent)] transition-colors"
+      >
+        <div class="text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">&larr; Previous Gallery</div>
+        <div class="font-display text-xl font-semibold text-[var(--ink)] mt-1">{prevEx.title}</div>
+        <div class="text-xs text-[var(--ink-secondary)] mt-0.5">{prevEx.roomNumber} · {prevEx.dateSpan}</div>
+      </a>
+      <a
+        href={withBase(`/exhibitions/${nextEx.slug}`)}
+        class="p-5 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] hover:border-[var(--accent)] transition-colors sm:text-right"
+      >
+        <div class="text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">Next Gallery &rarr;</div>
+        <div class="font-display text-xl font-semibold text-[var(--ink)] mt-1">{nextEx.title}</div>
+        <div class="text-xs text-[var(--ink-secondary)] mt-0.5">{nextEx.roomNumber} · {nextEx.dateSpan}</div>
+      </a>
+    </nav>
+  </section>
+</BaseLayout>

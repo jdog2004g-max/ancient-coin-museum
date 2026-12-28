@@ -1,0 +1,684 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CoinCard from '../../components/CoinCard.astro';
+import {
+  allCoins,
+  CURATED_EXHIBITIONS,
+  getChronologicalNeighbors,
+  getRelatedCoins,
+  renderStoryParagraphs,
+  splitLegend,
+  withBase,
+  type Coin,
+} from '../../lib/museum';
+
+export function getStaticPaths() {
+  return allCoins.map((coin) => ({
+    params: { slug: coin.slug },
+    props: { coin },
+  }));
+}
+
+interface Props {
+  coin: Coin;
+}
+
+const { coin } = Astro.props;
+const { prev, next } = getChronologicalNeighbors(coin);
+const related = getRelatedCoins(coin, 4);
+const paragraphs = renderStoryParagraphs(coin.description);
+const obvParts = splitLegend(coin.obverse);
+const revParts = splitLegend(coin.reverse);
+
+// Gallery views for the interactive viewer
+const views: Array<{ id: string; label: string; web: string; hires: string }> = [];
+if (coin.images.merged) {
+  views.push({
+    id: 'merged',
+    label: 'Merged',
+    web: coin.images.merged,
+    hires: coin.images.hires.merged ?? coin.images.merged,
+  });
+}
+views.push({
+  id: 'obverse',
+  label: 'Obverse',
+  web: coin.images.obverse,
+  hires: coin.images.hires.obverse ?? coin.images.obverse,
+});
+views.push({
+  id: 'reverse',
+  label: 'Reverse',
+  web: coin.images.reverse,
+  hires: coin.images.hires.reverse ?? coin.images.reverse,
+});
+coin.images.supplemental.forEach((s, idx) => {
+  views.push({
+    id: `supp-${idx}`,
+    label: coin.images.supplemental.length > 1 ? `Detail ${idx + 1}` : 'Detail',
+    web: s.web_url,
+    hires: s.hires_url,
+  });
+});
+
+// Matching curated exhibitions
+const matchingExhibitions = CURATED_EXHIBITIONS.filter((ex) => ex.filter(coin));
+
+// Die axis arrow angle (12h = 0 deg top, clockwise 30 deg per hour)
+const axisDeg = coin.die_axis_h != null ? (coin.die_axis_h % 12) * 30 : null;
+
+// True-to-scale SVG math (1 mm = 2.6 SVG units, max 40 mm = 104 units)
+const hasDiam = coin.diameter_mm != null;
+const diam = coin.diameter_mm ?? 0;
+const scaleUnit = 2.6;
+const coinR = (diam * scaleUnit) / 2;
+const quarterR = (24.26 * scaleUnit) / 2;
+
+const plainExcerpt = coin.description
+  .replace(/\*+/g, '')
+  .replace(/\s+/g, ' ')
+  .trim()
+  .slice(0, 165);
+---
+
+<BaseLayout
+  title={`${coin.title} (${coin.date_label} · No. ${String(coin.id).padStart(2, '0')})`}
+  description={`${coin.date_label}, ${coin.mint} (${coin.metal_name}${coin.weight_g ? `, ${coin.weight_g} g` : ''}${coin.diameter_mm ? `, ${coin.diameter_mm} mm` : ''}). ${plainExcerpt}`}
+  ogImage={coin.images.merged ?? coin.images.obverse}
+  activeNav="cabinet"
+>
+  <article class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12">
+    <!-- Top Breadcrumb & Chronological Stepper -->
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
+      <nav aria-label="Breadcrumb" class="text-xs text-[var(--ink-muted)] flex flex-wrap items-center gap-2">
+        <a href={withBase('/')} class="hover:text-[var(--accent)]">Entrance</a>
+        <span aria-hidden="true">/</span>
+        <a href={withBase('/cabinet')} class="hover:text-[var(--accent)]">Coin Cabinet</a>
+        <span aria-hidden="true">/</span>
+        <span class="font-mono-tabular text-[var(--ink-secondary)]">No. {String(coin.id).padStart(2, '0')}</span>
+      </nav>
+
+      <div class="flex items-center gap-2 text-xs">
+        <a
+          id="nav-prev-coin"
+          href={withBase(`/coin/${prev.slug}`)}
+          class="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)] hover:border-[var(--accent)] text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors"
+        >
+          <span aria-hidden="true">&larr;</span>
+          <span class="hidden sm:inline max-w-[160px] truncate">{prev.date_label} · {prev.mint}</span>
+          <span class="sm:hidden">Prev</span>
+        </a>
+        <a
+          id="nav-next-coin"
+          href={withBase(`/coin/${next.slug}`)}
+          class="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)] hover:border-[var(--accent)] text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors"
+        >
+          <span class="hidden sm:inline max-w-[160px] truncate">{next.date_label} · {next.mint}</span>
+          <span class="sm:hidden">Next</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Two-Column Artifact Showcase -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <!-- Left 7 Cols: High-Res Photo Viewer & Story -->
+      <div class="lg:col-span-7 space-y-8">
+        <!-- Photo Stage -->
+        <div class="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-2xl overflow-hidden">
+          <div class="coin-vitrine aspect-[16/11] w-full flex items-center justify-center p-6 sm:p-10 relative">
+            <button
+              id="open-loupe-stage"
+              type="button"
+              aria-label={`Inspect ${coin.title} in high-resolution loupe`}
+              class="w-full h-full flex items-center justify-center cursor-zoom-in group bg-transparent border-0 p-0"
+            >
+              <img
+                id="stage-main-img"
+                src={views[0].web}
+                alt={`${coin.title} — ${views[0].label}`}
+                width="760"
+                height="500"
+                fetchpriority="high"
+                decoding="async"
+                class="max-h-full max-w-full object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.8)] transition-transform duration-300 group-hover:scale-[1.02]"
+              />
+            </button>
+
+            <button
+              id="open-loupe-btn"
+              type="button"
+              class="absolute bottom-3.5 right-3.5 z-10 min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-black/65 hover:bg-black/85 backdrop-blur-sm border border-white/15 text-xs text-[#efe6d6] cursor-pointer transition-colors"
+            >
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5M11 8v6M8 11h6" />
+              </svg>
+              <span>Loupe Zoom</span>
+            </button>
+          </div>
+
+          <!-- View Switcher Bar -->
+          <div class="px-4 py-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Coin photograph views">
+              {views.map((v, i) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={i === 0 ? 'true' : 'false'}
+                  data-view-idx={i}
+                  class:list={[
+                    'view-tab min-h-[32px] px-3 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer',
+                    i === 0
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)]'
+                      : 'bg-[var(--bg)] text-[var(--ink-secondary)] border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--ink)]',
+                  ]}
+                >
+                  {v.label}
+                </button>
+              ))}
+            </div>
+            <span class="text-[11px] text-[var(--ink-muted)] hidden sm:inline">
+              Use <kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] font-mono-tabular">&larr;</kbd> <kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] font-mono-tabular">&rarr;</kbd> to step chronologically
+            </span>
+          </div>
+        </div>
+
+        <!-- Curatorial Story Essay -->
+        <section class="space-y-4">
+          <div class="flex items-center gap-3">
+            <h2 class="font-display text-2xl sm:text-3xl font-medium text-[var(--ink)]">
+              Curatorial Essay
+            </h2>
+            <div class="flex-1 h-px bg-[var(--border)]"></div>
+          </div>
+
+          <div class="space-y-4 text-sm sm:text-[15.5px] leading-[1.8] text-[var(--ink-secondary)] max-w-prose">
+            {paragraphs.map((html) => (
+              <p set:html={html} />
+            ))}
+          </div>
+        </section>
+
+        <!-- Obverse & Reverse Inscription / Iconography Breakdown -->
+        <section class="space-y-4">
+          <div class="flex items-center gap-3">
+            <h2 class="font-display text-2xl sm:text-3xl font-medium text-[var(--ink)]">
+              Obverse &amp; Reverse
+            </h2>
+            <div class="flex-1 h-px bg-[var(--border)]"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-5 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] space-y-2.5">
+              <div class="text-[11px] uppercase tracking-[0.18em] text-[var(--accent)] font-semibold">
+                Obverse
+              </div>
+              {obvParts.legend && (
+                <div class="font-display text-lg tracking-[0.09em] font-semibold text-[var(--ink)] pb-2 border-b border-[var(--border)] break-words">
+                  {obvParts.legend}
+                </div>
+              )}
+              <p class="text-sm text-[var(--ink-secondary)] leading-relaxed">
+                {obvParts.rest}
+              </p>
+            </div>
+
+            <div class="p-5 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] space-y-2.5">
+              <div class="text-[11px] uppercase tracking-[0.18em] text-[var(--accent)] font-semibold">
+                Reverse
+              </div>
+              {revParts.legend && (
+                <div class="font-display text-lg tracking-[0.09em] font-semibold text-[var(--ink)] pb-2 border-b border-[var(--border)] break-words">
+                  {revParts.legend}
+                </div>
+              )}
+              <p class="text-sm text-[var(--ink-secondary)] leading-relaxed">
+                {revParts.rest}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Documented Provenance & Pedigree -->
+        {coin.provenance.length > 0 && (
+          <section class="space-y-4">
+            <div class="flex items-center gap-3">
+              <h2 class="font-display text-2xl sm:text-3xl font-medium text-[var(--ink)]">
+                Provenance &amp; Pedigree
+              </h2>
+              <div class="flex-1 h-px bg-[var(--border)]"></div>
+            </div>
+
+            <ol class="relative border-l border-[var(--accent)]/40 ml-2.5 space-y-5 pl-6 list-none">
+              {coin.provenance.map((p) => (
+                <li class="relative">
+                  <span
+                    aria-hidden="true"
+                    class="absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full bg-[var(--accent)] ring-4 ring-[var(--bg)]"
+                  ></span>
+                  <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] space-y-1">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                      <div class="font-display text-lg font-semibold text-[var(--ink)]">
+                        ex {p.title}
+                      </div>
+                      {p.date && (
+                        <span class="text-xs font-mono-tabular text-[var(--ink-muted)]">{p.date}</span>
+                      )}
+                    </div>
+                    {(p.lot || p.notes) && (
+                      <div class="text-xs text-[var(--ink-secondary)]">
+                        {p.lot}{p.lot && p.notes ? ' · ' : ''}{p.notes}
+                      </div>
+                    )}
+                    {p.link && (
+                      <a
+                        href={p.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-block text-xs text-[var(--accent)] hover:underline pt-1"
+                      >
+                        View archival auction record &nearr;
+                      </a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+      </div>
+
+      <!-- Right 5 Cols: Museum Plaque (Metrology, Scale Comparator, Die Axis) -->
+      <aside class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+        <div class="p-6 sm:p-7 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] space-y-5">
+          <div class="space-y-2 pb-4 border-b border-[var(--border)]">
+            <div class="flex items-center justify-between gap-2 text-xs uppercase tracking-[0.18em] text-[var(--accent)] font-medium">
+              <span>{coin.era}</span>
+              <span class="font-mono-tabular">Catalog No. {String(coin.id).padStart(2, '0')}</span>
+            </div>
+            <h1 class="font-display text-3xl sm:text-[2.1rem] font-semibold leading-tight text-[var(--ink)]">
+              {coin.title}
+            </h1>
+            <p class="font-display italic text-lg text-[var(--ink-secondary)]">
+              {coin.date_label} · Struck at {coin.mint}
+            </p>
+          </div>
+
+          <!-- Scholarly Attribution Table -->
+          <dl class="divide-y divide-[var(--border)] text-xs sm:text-sm">
+            {coin.rulers.length > 0 && (
+              <div class="py-2.5 flex justify-between gap-4">
+                <dt class="text-[var(--ink-muted)] shrink-0">Authority / Ruler</dt>
+                <dd class="text-[var(--ink)] font-medium text-right">{coin.rulers.join(', ')}</dd>
+              </div>
+            )}
+            {coin.denomination && (
+              <div class="py-2.5 flex justify-between gap-4">
+                <dt class="text-[var(--ink-muted)] shrink-0">Denomination</dt>
+                <dd class="text-[var(--ink)] font-medium text-right">{coin.denomination}</dd>
+              </div>
+            )}
+            <div class="py-2.5 flex justify-between gap-4">
+              <dt class="text-[var(--ink-muted)] shrink-0">Ancient Mint</dt>
+              <dd class="text-right">
+                <a
+                  href={withBase(`/map?mint=${encodeURIComponent(coin.mint)}`)}
+                  class="text-[var(--accent)] font-medium hover:underline"
+                >
+                  {coin.mint}
+                </a>
+                <div class="text-xs text-[var(--ink-muted)]">{coin.region} · {coin.modern_location}</div>
+              </dd>
+            </div>
+            <div class="py-2.5 flex justify-between gap-4">
+              <dt class="text-[var(--ink-muted)] shrink-0">Struck Date</dt>
+              <dd class="text-[var(--ink)] font-mono-tabular text-right">{coin.date_label}</dd>
+            </div>
+            <div class="py-2.5 flex justify-between gap-4">
+              <dt class="text-[var(--ink-muted)] shrink-0">Material &amp; Grade</dt>
+              <dd class="text-[var(--ink)] font-medium text-right">
+                {coin.metal_name} ({coin.metal}) · {coin.grade}
+              </dd>
+            </div>
+            <div class="py-2.5 flex justify-between gap-4">
+              <dt class="text-[var(--ink-muted)] shrink-0">Weight &amp; Diameter</dt>
+              <dd class="text-[var(--ink)] font-mono-tabular text-right">
+                {coin.weight_g != null ? `${coin.weight_g} g` : '—'} · {coin.diameter_mm != null ? `${coin.diameter_mm} mm` : '—'}
+              </dd>
+            </div>
+            {coin.references && (
+              <div class="py-2.5 flex justify-between gap-4">
+                <dt class="text-[var(--ink-muted)] shrink-0">References</dt>
+                <dd class="text-[var(--ink)] font-mono-tabular text-xs text-right break-words max-w-[240px]">
+                  {coin.references}
+                </dd>
+              </div>
+            )}
+          </dl>
+
+          <!-- 1:1 Scale Comparison & Die Axis Visual Widgets -->
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <!-- Physical Size Scale Comparator -->
+            <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] flex flex-col items-center justify-between gap-2 text-center">
+              <div class="text-[10px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+                Relative Scale
+              </div>
+              {hasDiam ? (
+                <>
+                  <svg
+                    width="116"
+                    height="112"
+                    viewBox="0 0 116 112"
+                    role="img"
+                    aria-label={`Diameter ${diam} mm compared to a 24.3 mm modern quarter`}
+                  >
+                    <circle
+                      cx="58"
+                      cy="54"
+                      r={quarterR.toFixed(1)}
+                      fill="none"
+                      stroke="var(--ink-muted)"
+                      stroke-width="1"
+                      stroke-dasharray="3 3"
+                      opacity="0.55"
+                    />
+                    <circle
+                      cx="58"
+                      cy="54"
+                      r={coinR.toFixed(1)}
+                      fill="var(--accent-soft)"
+                      stroke="var(--accent)"
+                      stroke-width="1.8"
+                    />
+                    <text x="58" y="57.5" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--ink)" font-weight="600">
+                      {diam}mm
+                    </text>
+                  </svg>
+                  <div class="text-[11px] text-[var(--ink-muted)] leading-tight">
+                    Dashed: 24.3 mm quarter
+                  </div>
+                </>
+              ) : (
+                <div class="flex-1 flex flex-col items-center justify-center py-6 px-2 gap-1.5">
+                  <div class="w-12 h-12 rounded-full border border-dashed border-[var(--border-strong)] flex items-center justify-center text-sm font-mono-tabular text-[var(--ink-muted)]">
+                    —
+                  </div>
+                  <div class="text-[11px] text-[var(--ink-muted)] leading-tight">
+                    Diameter unmeasured
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <!-- Die Axis Clock Indicator -->
+            <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] flex flex-col items-center justify-between gap-2 text-center">
+              <div class="text-[10px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+                Die Axis
+              </div>
+              <svg
+                width="112"
+                height="112"
+                viewBox="0 0 112 112"
+                role="img"
+                aria-label={coin.die_axis_h != null ? `Die axis ${coin.die_axis_h} o'clock` : 'Die axis unrecorded'}
+              >
+                <circle cx="56" cy="56" r="42" fill="none" stroke="var(--border-strong)" stroke-width="1.2" />
+                {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => {
+                  const rad = ((deg - 90) * Math.PI) / 180;
+                  const x1 = 56 + Math.cos(rad) * 36;
+                  const y1 = 56 + Math.sin(rad) * 36;
+                  const x2 = 56 + Math.cos(rad) * 41;
+                  const y2 = 56 + Math.sin(rad) * 41;
+                  return <line x1={x1.toFixed(1)} y1={y1.toFixed(1)} x2={x2.toFixed(1)} y2={y2.toFixed(1)} stroke="var(--ink-muted)" stroke-width={deg % 90 === 0 ? '1.6' : '0.9'} />;
+                })}
+                <text x="56" y="25" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--ink-muted)">12</text>
+                <text x="56" y="94" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--ink-muted)">6</text>
+                {axisDeg != null ? (
+                  <g transform={`rotate(${axisDeg} 56 56)`}>
+                    <line x1="56" y1="68" x2="56" y2="30" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" />
+                    <polygon points="56,22 50.5,33 61.5,33" fill="var(--accent)" />
+                    <circle cx="56" cy="56" r="3.5" fill="var(--accent)" />
+                  </g>
+                ) : (
+                  <text x="56" y="60" text-anchor="middle" font-size="11" fill="var(--ink-muted)">—</text>
+                )}
+              </svg>
+              <div class="text-[11px] font-mono-tabular text-[var(--ink-muted)]">
+                {coin.die_axis_h != null ? `${coin.die_axis_h}h orientation` : 'Unrecorded'}
+              </div>
+            </div>
+          </div>
+
+          <!-- Exhibition Links & External Share -->
+          {matchingExhibitions.length > 0 && (
+            <div class="pt-3 border-t border-[var(--border)] space-y-2">
+              <div class="text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">Featured in Galleries</div>
+              <div class="flex flex-wrap gap-1.5">
+                {matchingExhibitions.map((ex) => (
+                  <a
+                    href={withBase(`/exhibitions/${ex.slug}`)}
+                    class="px-2.5 py-1 rounded-full text-xs border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)] text-[var(--ink-secondary)] hover:text-[var(--accent)] transition-colors"
+                  >
+                    {ex.title}
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div class="pt-3 border-t border-[var(--border)] flex flex-col gap-2">
+            <div class="flex flex-wrap gap-2">
+              <a
+                href={withBase(`/map?mint=${encodeURIComponent(coin.mint)}&coin=${coin.id}`)}
+                class="flex-1 min-h-[38px] inline-flex items-center justify-center px-3 py-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg)] hover:border-[var(--accent)] text-xs font-medium text-[var(--ink)] transition-colors"
+              >
+                Locate on Mint Map
+              </a>
+              <a
+                href={withBase(`/compare?a=${encodeURIComponent(coin.slug)}`)}
+                class="flex-1 min-h-[38px] inline-flex items-center justify-center px-3 py-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg)] hover:border-[var(--accent)] text-xs font-medium text-[var(--ink)] transition-colors"
+              >
+                Compare Side-by-Side
+              </a>
+            </div>
+            {coin.numisvault_share_url && (
+              <a
+                href={coin.numisvault_share_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full min-h-[38px] inline-flex items-center justify-center px-3 py-2 rounded-md bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-semibold hover:opacity-92 transition-opacity"
+              >
+                NumisVault Record &nearr;
+              </a>
+            )}
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Explore Related Artifacts -->
+    {related.length > 0 && (
+      <section class="pt-10 border-t border-[var(--border)] space-y-6">
+        <div class="space-y-1">
+          <div class="text-xs uppercase tracking-[0.2em] text-[var(--accent)] font-medium">Connections</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-medium text-[var(--ink)]">
+            Explore Related Artifacts
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {related.map(({ coin: rel, reason }) => (
+            <CoinCard coin={rel} subtitle={reason} />
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+
+  <!-- Native Modal <dialog> High-Resolution Loupe Viewer (Modern Web Guidance) -->
+  <dialog id="coin-loupe" closedby="any" aria-labelledby="loupe-title" class="w-[min(94vw,1080px)]">
+    <div class="flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-4 bg-[var(--bg-elevated)]">
+        <div class="min-w-0">
+          <h1 id="loupe-title" class="font-display text-xl font-semibold text-[var(--ink)] truncate">
+            {coin.title}
+          </h1>
+          <p id="loupe-caption" class="text-xs text-[var(--ink-muted)] font-mono-tabular">
+            {views[0].label} · {coin.date_label} · {coin.mint}
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="inline-flex rounded-md border border-[var(--border)] overflow-hidden text-xs" role="group" aria-label="Zoom level">
+            <button type="button" data-zoom="1" class="loupe-zoom-btn px-2.5 py-1 bg-[var(--accent)] text-[var(--accent-ink)] font-medium cursor-pointer">1&times;</button>
+            <button type="button" data-zoom="2" class="loupe-zoom-btn px-2.5 py-1 border-l border-[var(--border)] text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer">2&times;</button>
+            <button type="button" data-zoom="3" class="loupe-zoom-btn px-2.5 py-1 border-l border-[var(--border)] text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer">3&times;</button>
+          </div>
+          <form method="dialog" class="m-0">
+            <button
+              type="submit"
+              autofocus
+              aria-label="Close high-resolution viewer"
+              class="min-h-[34px] px-3 py-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg)] hover:border-[var(--accent)] text-xs font-medium text-[var(--ink)] cursor-pointer"
+            >
+              Close
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div id="loupe-viewport" class="coin-vitrine flex-1 overflow-auto p-6 flex items-center justify-center min-h-[55vh] max-h-[72vh]">
+        <img
+          id="loupe-img"
+          src={views[0].hires}
+          alt={`${coin.title} high-resolution view`}
+          class="max-w-full max-h-[66vh] object-contain transition-transform duration-200 origin-center"
+        />
+      </div>
+
+      <div class="px-5 py-3 border-t border-[var(--border)] bg-[var(--bg-elevated)] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-1.5">
+          {views.map((v, i) => (
+            <button
+              type="button"
+              data-loupe-view={i}
+              class="loupe-view-btn px-2.5 py-1 rounded border border-[var(--border)] text-[var(--ink-secondary)] hover:border-[var(--accent)] cursor-pointer"
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+        <span class="text-[var(--ink-muted)]">Press Esc or click outside to close</span>
+      </div>
+    </div>
+  </dialog>
+
+  <script
+    is:inline
+    define:vars={{
+      views,
+      coinTitle: coin.title,
+      coinSub: `${coin.date_label} · ${coin.mint}`,
+      prevHref: withBase(`/coin/${prev.slug}`),
+      nextHref: withBase(`/coin/${next.slug}`),
+    }}
+  >
+    (function () {
+      var activeIdx = 0;
+      var zoomLevel = 1;
+      var mainImg = document.getElementById('stage-main-img');
+      var dialog = document.getElementById('coin-loupe');
+      var loupeImg = document.getElementById('loupe-img');
+      var loupeCaption = document.getElementById('loupe-caption');
+
+      function setView(idx) {
+        activeIdx = idx;
+        var v = views[idx];
+        if (!v) return;
+        if (mainImg) {
+          mainImg.src = v.web;
+          mainImg.alt = coinTitle + ' — ' + v.label;
+        }
+        if (loupeImg) loupeImg.src = v.hires;
+        if (loupeCaption) loupeCaption.textContent = v.label + ' · ' + coinSub;
+
+        document.querySelectorAll('.view-tab').forEach(function (btn, i) {
+          var on = i === idx;
+          btn.setAttribute('aria-selected', String(on));
+          btn.className = on
+            ? 'view-tab min-h-[32px] px-3 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)]'
+            : 'view-tab min-h-[32px] px-3 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer bg-[var(--bg)] text-[var(--ink-secondary)] border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--ink)]';
+        });
+        document.querySelectorAll('.loupe-view-btn').forEach(function (btn, i) {
+          var on = i === idx;
+          btn.className = on
+            ? 'loupe-view-btn px-2.5 py-1 rounded border border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-medium cursor-pointer'
+            : 'loupe-view-btn px-2.5 py-1 rounded border border-[var(--border)] text-[var(--ink-secondary)] hover:border-[var(--accent)] cursor-pointer';
+        });
+      }
+
+      function setZoom(z) {
+        zoomLevel = z;
+        if (loupeImg) {
+          loupeImg.style.transform = z === 1 ? '' : 'scale(' + z + ')';
+          loupeImg.style.maxHeight = z === 1 ? '66vh' : 'none';
+        }
+        document.querySelectorAll('.loupe-zoom-btn').forEach(function (b) {
+          var on = Number(b.getAttribute('data-zoom')) === z;
+          b.className = on
+            ? 'loupe-zoom-btn px-2.5 py-1 bg-[var(--accent)] text-[var(--accent-ink)] font-medium cursor-pointer'
+            : 'loupe-zoom-btn px-2.5 py-1 border-l border-[var(--border)] text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer';
+        });
+      }
+
+      document.querySelectorAll('.view-tab').forEach(function (btn, i) {
+        btn.addEventListener('click', function () { setView(i); });
+      });
+      document.querySelectorAll('.loupe-view-btn').forEach(function (btn, i) {
+        btn.addEventListener('click', function () { setView(i); setZoom(1); });
+      });
+      document.querySelectorAll('.loupe-zoom-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { setZoom(Number(btn.getAttribute('data-zoom'))); });
+      });
+
+      function openLoupe() {
+        if (!dialog) return;
+        setView(activeIdx);
+        setZoom(1);
+        dialog.showModal();
+      }
+
+      var stageBtn = document.getElementById('open-loupe-stage');
+      var loupeBtn = document.getElementById('open-loupe-btn');
+      if (stageBtn) stageBtn.addEventListener('click', openLoupe);
+      if (loupeBtn) loupeBtn.addEventListener('click', openLoupe);
+
+      // Progressive fallback for Safari light-dismiss on <dialog closedby="any">
+      if (dialog && !('closedBy' in HTMLDialogElement.prototype)) {
+        var outside = function (e) {
+          var r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        var pressedOut = false;
+        dialog.addEventListener('pointerdown', function (e) { pressedOut = outside(e); });
+        dialog.addEventListener('pointerup', function (e) { if (pressedOut && outside(e)) dialog.close(); });
+      }
+
+      // Keyboard navigation between chronological artifacts (when loupe is closed)
+      document.addEventListener('keydown', function (e) {
+        if (dialog && dialog.open) return;
+        var tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === 'ArrowLeft') {
+          window.location.href = prevHref;
+        } else if (e.key === 'ArrowRight') {
+          window.location.href = nextHref;
+        }
+      });
+
+      setView(0);
+    })();
+  </script>
+</BaseLayout>

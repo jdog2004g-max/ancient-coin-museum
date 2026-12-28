@@ -1,0 +1,524 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { allCoins, ERA_ORDER, withBase } from '../lib/museum';
+
+const regions = Array.from(new Set(allCoins.map((c) => c.region))).sort();
+const trays = ['Main Tray', 'Animals', 'Five Good Emperors', 'Itty Bitties'];
+
+const cabinetData = allCoins.map((c) => ({
+  id: c.id,
+  slug: c.slug,
+  title: c.title,
+  mint: c.mint,
+  region: c.region,
+  modern: c.modern_location,
+  sy: c.start_year,
+  ey: c.end_year,
+  mid: c.mid_year,
+  date: c.date_label,
+  era: c.era,
+  metal: c.metal,
+  metalName: c.metal_name,
+  grade: c.grade,
+  w: c.weight_g,
+  d: c.diameter_mm,
+  ref: c.references,
+  obv: c.obverse,
+  rev: c.reverse,
+  ex: c.exhibitions,
+  hasProv: c.provenance.length > 0,
+  provTop: c.provenance.length ? c.provenance[c.provenance.length - 1].title : '',
+  imgObv: c.images.obverse,
+  imgRev: c.images.reverse,
+}));
+---
+
+<BaseLayout
+  title="Coin Cabinet"
+  description={`Browse all ${allCoins.length} ancient coins in Museum Grid or True-to-Scale Millimeter Tray view. Filter by civilization, metal, curated exhibition, region, or catalog reference.`}
+  activeNav="cabinet"
+>
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-6">
+    <!-- Header & Mode Switcher -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
+      <div class="space-y-2">
+        <div class="text-xs uppercase tracking-[0.2em] text-[var(--accent)] font-medium">
+          Complete Catalog · 525 BC – AD 641
+        </div>
+        <h1 class="font-display text-4xl sm:text-5xl font-medium text-[var(--ink)]">
+          The Coin Cabinet
+        </h1>
+        <p class="text-sm text-[var(--ink-secondary)] max-w-2xl">
+          Inspect every artifact in classical gallery cards or switch to the True-to-Scale Millimeter Tray to compare actual struck diameters from 7 mm Archaic silver to 37 mm Ptolemaic bronze.
+        </p>
+      </div>
+
+      <!-- View Mode Toggle -->
+      <div class="inline-flex p-1 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] self-start md:self-auto" role="group" aria-label="Cabinet view mode">
+        <button
+          id="mode-grid"
+          type="button"
+          aria-pressed="true"
+          class="min-h-[38px] px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer bg-[var(--accent)] text-[var(--accent-ink)]"
+        >
+          Museum Grid
+        </button>
+        <button
+          id="mode-scale"
+          type="button"
+          aria-pressed="false"
+          class="min-h-[38px] px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer text-[var(--ink-secondary)] hover:text-[var(--ink)]"
+        >
+          True-to-Scale Tray
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter & Sort Bar -->
+    <div class="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div class="md:col-span-4">
+          <label for="cabinet-search" class="block text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)] mb-1">
+            Search Catalog
+          </label>
+          <input
+            id="cabinet-search"
+            type="search"
+            placeholder="Ruler, mint, animal, RIC/RRC, legend…"
+            class="w-full min-h-[38px] px-3 py-1.5 rounded-md text-xs bg-[var(--bg)] border border-[var(--border)] text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)]"
+          />
+        </div>
+
+        <div class="md:col-span-3">
+          <label for="cabinet-tray" class="block text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)] mb-1">
+            Exhibition / Tray
+          </label>
+          <select
+            id="cabinet-tray"
+            class="w-full min-h-[38px] px-2.5 py-1.5 rounded-md text-xs bg-[var(--bg)] border border-[var(--border)] text-[var(--ink)] cursor-pointer"
+          >
+            <option value="ALL">All Trays &amp; Exhibitions</option>
+            {trays.map((t) => <option value={t}>{t}</option>)}
+            <option value="PROVENANCE">Documented Provenance Only</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-2">
+          <label for="cabinet-region" class="block text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)] mb-1">
+            Region
+          </label>
+          <select
+            id="cabinet-region"
+            class="w-full min-h-[38px] px-2.5 py-1.5 rounded-md text-xs bg-[var(--bg)] border border-[var(--border)] text-[var(--ink)] cursor-pointer"
+          >
+            <option value="ALL">All Regions</option>
+            {regions.map((r) => <option value={r}>{r}</option>)}
+          </select>
+        </div>
+
+        <div class="md:col-span-3">
+          <label for="cabinet-sort" class="block text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)] mb-1">
+            Order By
+          </label>
+          <select
+            id="cabinet-sort"
+            class="w-full min-h-[38px] px-2.5 py-1.5 rounded-md text-xs bg-[var(--bg)] border border-[var(--border)] text-[var(--ink)] cursor-pointer"
+          >
+            <option value="chrono-asc">Chronological (Oldest first)</option>
+            <option value="chrono-desc">Chronological (Newest first)</option>
+            <option value="diam-desc">Diameter (Largest first)</option>
+            <option value="diam-asc">Diameter (Smallest first)</option>
+            <option value="weight-desc">Weight (Heaviest first)</option>
+            <option value="mint-asc">Ancient Mint (A–Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Civilization & Metal Filter Pills -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-[var(--border)]">
+        <div class="flex flex-wrap items-center gap-1.5" id="era-filter-bar" role="group" aria-label="Filter by civilization">
+          <button type="button" data-era="ALL" aria-pressed="true" class="era-pill shrink-0 min-h-[30px] px-3 py-1 rounded-full text-xs font-medium border border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] cursor-pointer">
+            All Civilizations
+          </button>
+          {ERA_ORDER.map((era) => (
+            <button type="button" data-era={era} aria-pressed="false" class="era-pill shrink-0 min-h-[30px] px-3 py-1 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--bg)] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer">
+              {era}
+            </button>
+          ))}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1" id="metal-filter-bar" role="group" aria-label="Filter by metal">
+            {(['ALL', 'AR', 'AE', 'BI', 'AV'] as const).map((m) => (
+              <button
+                type="button"
+                data-metal={m}
+                aria-pressed={m === 'ALL' ? 'true' : 'false'}
+                class:list={[
+                  'metal-pill min-h-[30px] px-2.5 py-1 rounded-md text-xs font-mono-tabular border cursor-pointer',
+                  m === 'ALL'
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] font-medium'
+                    : 'border-[var(--border)] bg-[var(--bg)] text-[var(--ink-secondary)] hover:border-[var(--accent)]',
+                ]}
+              >
+                {m === 'ALL' ? 'All Metals' : m}
+              </button>
+            ))}
+          </div>
+          <button
+            id="cabinet-reset"
+            type="button"
+            class="min-h-[30px] px-2.5 py-1 rounded-md text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] underline cursor-pointer"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Strip & Scale Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div id="cabinet-status" aria-live="polite" class="text-[var(--ink-secondary)] font-mono-tabular">
+        Showing {allCoins.length} of {allCoins.length} artifacts
+      </div>
+
+      <!-- Shown only in True-to-Scale Tray Mode -->
+      <div id="scale-controls" hidden class="flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-2">
+          <label for="scale-zoom" class="text-[var(--ink-muted)]">Magnification</label>
+          <input id="scale-zoom" type="range" min="2.4" max="5.6" step="0.2" value="3.8" class="accent-[var(--accent)] w-28" />
+        </div>
+        <button
+          id="tray-flip-side"
+          type="button"
+          class="min-h-[30px] px-3 py-1 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)] hover:border-[var(--accent)] text-[var(--ink)] cursor-pointer"
+        >
+          Show Reverses
+        </button>
+      </div>
+    </div>
+
+    <!-- True-to-Scale Millimeter Ruler Bar (visible only in Scale Tray mode) -->
+    <div id="scale-ruler-bar" hidden class="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="text-[11px] uppercase tracking-[0.16em] text-[var(--accent)] font-medium">
+          Proportional Millimeter Reference Scale
+        </div>
+        <p class="text-xs text-[var(--ink-muted)]">
+          Every coin below is scaled linearly from its verified millimeter diameter. Hover or click any coin for its plaque.
+        </p>
+      </div>
+      <div id="mm-ruler-svg-wrap" class="shrink-0"></div>
+    </div>
+
+    <!-- Museum Grid View -->
+    <div id="cabinet-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+    <!-- True-to-Scale Velvet Tray View -->
+    <div
+      id="cabinet-scale-tray"
+      hidden
+      class="coin-vitrine rounded-2xl border border-[var(--border-strong)] p-6 sm:p-10 min-h-[420px]"
+    >
+      <div id="scale-tray-inner" class="relative z-10 flex flex-wrap items-end justify-center gap-x-6 gap-y-8"></div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="cabinet-empty" hidden class="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-12 text-center space-y-3">
+      <p class="font-display text-2xl text-[var(--ink)]">No artifacts match these filters.</p>
+      <p class="text-xs text-[var(--ink-muted)]">Try clearing your search or selecting another civilization or metal.</p>
+      <button id="empty-reset" type="button" class="mt-2 px-4 py-2 rounded-md bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-semibold cursor-pointer">
+        Show All {allCoins.length} Coins
+      </button>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ cabinetData, baseUrl: withBase('/') }}>
+    (function () {
+      var METAL_COLORS = {
+        AR: 'var(--metal-ar)',
+        AE: 'var(--metal-ae)',
+        BI: 'var(--metal-bi)',
+        AV: 'var(--metal-av)',
+      };
+
+      var state = {
+        view: 'grid',
+        search: '',
+        era: 'ALL',
+        metal: 'ALL',
+        tray: 'ALL',
+        region: 'ALL',
+        sort: 'chrono-asc',
+        pxPerMm: 3.8,
+        traySide: 'obv',
+      };
+
+      // Hydrate from URL params (e.g. /cabinet?view=scale&mint=Rome&era=Greek)
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('view') === 'scale') state.view = 'scale';
+        if (params.get('era')) state.era = params.get('era');
+        if (params.get('mint')) state.search = params.get('mint');
+        if (params.get('tray')) state.tray = params.get('tray');
+      } catch (e) {}
+
+      var searchEl = document.getElementById('cabinet-search');
+      var trayEl = document.getElementById('cabinet-tray');
+      var regionEl = document.getElementById('cabinet-region');
+      var sortEl = document.getElementById('cabinet-sort');
+      var statusEl = document.getElementById('cabinet-status');
+      var gridEl = document.getElementById('cabinet-grid');
+      var trayWrap = document.getElementById('cabinet-scale-tray');
+      var trayInner = document.getElementById('scale-tray-inner');
+      var rulerBar = document.getElementById('scale-ruler-bar');
+      var rulerSvgWrap = document.getElementById('mm-ruler-svg-wrap');
+      var scaleControls = document.getElementById('scale-controls');
+      var scaleZoom = document.getElementById('scale-zoom');
+      var flipBtn = document.getElementById('tray-flip-side');
+      var emptyEl = document.getElementById('cabinet-empty');
+      var modeGridBtn = document.getElementById('mode-grid');
+      var modeScaleBtn = document.getElementById('mode-scale');
+
+      if (searchEl && state.search) searchEl.value = state.search;
+      if (trayEl && state.tray !== 'ALL') trayEl.value = state.tray;
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, function (ch) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+        });
+      }
+
+      function getFiltered() {
+        var q = state.search.trim().toLowerCase();
+        var list = cabinetData.filter(function (c) {
+          if (state.era !== 'ALL' && c.era !== state.era) return false;
+          if (state.metal !== 'ALL' && c.metal !== state.metal) return false;
+          if (state.region !== 'ALL' && c.region !== state.region) return false;
+          if (state.tray === 'PROVENANCE' && !c.hasProv) return false;
+          if (state.tray !== 'ALL' && state.tray !== 'PROVENANCE' && c.ex.indexOf(state.tray) === -1) return false;
+          if (q) {
+            var hay = (c.title + ' ' + c.mint + ' ' + c.region + ' ' + c.modern + ' ' + c.ref + ' ' + c.obv + ' ' + c.rev + ' ' + c.era + ' ' + c.provTop + ' #' + c.id).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        list.sort(function (a, b) {
+          switch (state.sort) {
+            case 'chrono-desc': return b.mid - a.mid || a.id - b.id;
+            case 'diam-desc':
+              if (a.d == null && b.d == null) return a.id - b.id;
+              if (a.d == null) return 1;
+              if (b.d == null) return -1;
+              return b.d - a.d || (b.w || 0) - (a.w || 0);
+            case 'diam-asc':
+              if (a.d == null && b.d == null) return a.id - b.id;
+              if (a.d == null) return 1;
+              if (b.d == null) return -1;
+              return a.d - b.d || (a.w || 0) - (b.w || 0);
+            case 'weight-desc':
+              if (a.w == null && b.w == null) return a.id - b.id;
+              if (a.w == null) return 1;
+              if (b.w == null) return -1;
+              return b.w - a.w || (b.d || 0) - (a.d || 0);
+            case 'mint-asc':    return a.mint.localeCompare(b.mint) || a.mid - b.mid;
+            default:            return a.mid - b.mid || a.id - b.id;
+          }
+        });
+        return list;
+      }
+
+      function formatSpecs(c) {
+        var parts = [];
+        if (c.w != null) parts.push(c.w + ' g');
+        if (c.d != null) parts.push(c.d + ' mm');
+        return parts.length ? parts.join(' · ') : 'Metrology pending';
+      }
+
+      function renderRuler() {
+        var px = state.pxPerMm;
+        var maxMm = 40;
+        var padL = 14;
+        var padR = 34;
+        var w = Math.round(maxMm * px) + padL + padR;
+        var ticks = '';
+        for (var mm = 0; mm <= maxMm; mm += 5) {
+          var x = padL + mm * px;
+          var major = mm % 10 === 0;
+          ticks += '<line x1="' + x.toFixed(1) + '" y1="0" x2="' + x.toFixed(1) + '" y2="' + (major ? 14 : 8) + '" stroke="var(--accent)" stroke-width="' + (major ? 1.5 : 1) + '" />';
+          if (major) {
+            ticks += '<text x="' + x.toFixed(1) + '" y="27" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--ink-secondary)">' + mm + (mm === maxMm ? ' mm' : '') + '</text>';
+          }
+        }
+        rulerSvgWrap.innerHTML =
+          '<svg width="' + w + '" height="32" viewBox="0 0 ' + w + ' 32" class="max-w-full h-auto" role="img" aria-label="Millimeter ruler from 0 to 40 mm">' +
+          '<line x1="' + padL + '" y1="0.75" x2="' + (padL + maxMm * px).toFixed(1) + '" y2="0.75" stroke="var(--accent)" stroke-width="1.5" />' +
+          ticks +
+          '</svg>';
+      }
+
+      function syncPillStates() {
+        document.querySelectorAll('.era-pill').forEach(function (b) {
+          var active = b.getAttribute('data-era') === state.era;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'era-pill shrink-0 min-h-[30px] px-3 py-1 rounded-full text-xs font-medium border border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] cursor-pointer'
+            : 'era-pill shrink-0 min-h-[30px] px-3 py-1 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--bg)] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer';
+        });
+        document.querySelectorAll('.metal-pill').forEach(function (b) {
+          var active = b.getAttribute('data-metal') === state.metal;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'metal-pill min-h-[30px] px-2.5 py-1 rounded-md text-xs font-mono-tabular border border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] font-medium cursor-pointer'
+            : 'metal-pill min-h-[30px] px-2.5 py-1 rounded-md text-xs font-mono-tabular border border-[var(--border)] bg-[var(--bg)] text-[var(--ink-secondary)] hover:border-[var(--accent)] cursor-pointer';
+        });
+        var isGrid = state.view === 'grid';
+        modeGridBtn.setAttribute('aria-pressed', String(isGrid));
+        modeScaleBtn.setAttribute('aria-pressed', String(!isGrid));
+        modeGridBtn.className = isGrid
+          ? 'min-h-[38px] px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer bg-[var(--accent)] text-[var(--accent-ink)]'
+          : 'min-h-[38px] px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer text-[var(--ink-secondary)] hover:text-[var(--ink)]';
+        modeScaleBtn.className = !isGrid
+          ? 'min-h-[38px] px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer bg-[var(--accent)] text-[var(--accent-ink)]'
+          : 'min-h-[38px] px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer text-[var(--ink-secondary)] hover:text-[var(--ink)]';
+      }
+
+      function render() {
+        syncPillStates();
+        var list = getFiltered();
+        var isScale = state.view === 'scale';
+        var scaledList = isScale ? list.filter(function (c) { return c.d != null; }) : list;
+        var excludedCount = isScale ? (list.length - scaledList.length) : 0;
+
+        if (isScale) {
+          statusEl.textContent =
+            'Showing ' + scaledList.length + ' of ' + list.length + ' matching coins at true scale' +
+            (excludedCount > 0
+              ? ' (' + excludedCount + ' unmeasured ' + (excludedCount === 1 ? 'coin' : 'coins') + ' excluded until diameter is recorded)'
+              : '');
+        } else {
+          statusEl.textContent = 'Showing ' + list.length + ' of ' + cabinetData.length + ' artifacts';
+        }
+
+        scaleControls.hidden = !isScale;
+        rulerBar.hidden = !isScale;
+        if (isScale) renderRuler();
+
+        var activeList = isScale ? scaledList : list;
+        if (!activeList.length) {
+          gridEl.hidden = true;
+          trayWrap.hidden = true;
+          emptyEl.hidden = false;
+          return;
+        }
+        emptyEl.hidden = true;
+
+        var prefix = baseUrl.replace(/\/$/, '');
+        if (!isScale) {
+          trayWrap.hidden = true;
+          gridEl.hidden = false;
+          gridEl.innerHTML = activeList.map(function (c, i) {
+            var mc = METAL_COLORS[c.metal] || 'var(--accent)';
+            return (
+              '<article class="group bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent)]/70 rounded-xl overflow-hidden transition-colors flex flex-col">' +
+                '<a href="' + prefix + '/coin/' + esc(c.slug) + '" class="block flex-1 flex flex-col">' +
+                  '<div class="coin-vitrine aspect-[4/3] w-full flex items-center justify-center p-5 overflow-hidden">' +
+                    '<div class="relative w-full h-full flex items-center justify-center">' +
+                      '<img src="' + esc(c.imgObv) + '" alt="' + esc(c.title) + ' — obverse" width="320" height="240" ' + (i < 4 ? '' : 'loading="lazy"') + ' decoding="async" class="max-h-full max-w-full object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.65)] transition-opacity duration-300 group-hover:opacity-0 group-focus-within:opacity-0" />' +
+                      '<img src="' + esc(c.imgRev) + '" alt="" aria-hidden="true" width="320" height="240" loading="lazy" fetchpriority="low" decoding="async" class="absolute inset-0 m-auto max-h-full max-w-full object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.65)] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100" />' +
+                    '</div>' +
+                    '<span class="absolute top-2.5 left-3 z-10 px-2 py-0.5 rounded-full text-[11px] font-mono-tabular bg-black/55 border border-white/10" style="color:' + mc + '">' + esc(c.metal) + '</span>' +
+                    (c.hasProv ? '<span class="absolute top-2.5 right-3 z-10 px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wider bg-black/55 text-[#dfc48c] border border-[#cba868]/30">Pedigree</span>' : '') +
+                  '</div>' +
+                  '<div class="p-4 flex-1 flex flex-col justify-between gap-2.5">' +
+                    '<div>' +
+                      '<div class="flex items-center justify-between gap-2 text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">' +
+                        '<span>' + esc(c.date) + '</span>' +
+                        '<span class="font-mono-tabular">No. ' + String(c.id).padStart(2, '0') + '</span>' +
+                      '</div>' +
+                      '<h2 class="font-display text-lg font-semibold leading-snug text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors mt-1">' + esc(c.title) + '</h2>' +
+                    '</div>' +
+                    '<div class="pt-2.5 border-t border-[var(--border)] flex items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">' +
+                      '<span class="truncate">' + esc(c.mint) + '</span>' +
+                      '<span class="font-mono-tabular shrink-0">' + esc(formatSpecs(c)) + '</span>' +
+                    '</div>' +
+                  '</div>' +
+                '</a>' +
+              '</article>'
+            );
+          }).join('');
+        } else {
+          gridEl.hidden = true;
+          trayWrap.hidden = false;
+          var px = state.pxPerMm;
+          var showRev = state.traySide === 'rev';
+          trayInner.innerHTML = activeList.map(function (c) {
+            var sizePx = Math.max(22, Math.round(c.d * px));
+            var img = showRev ? c.imgRev : c.imgObv;
+            return (
+              '<a href="' + prefix + '/coin/' + esc(c.slug) + '" class="group flex flex-col items-center gap-2 text-center focus-visible:outline-2" style="width:' + Math.max(78, sizePx + 14) + 'px">' +
+                '<div class="flex items-end justify-center" style="min-height:' + sizePx + 'px">' +
+                  '<img src="' + esc(img) + '" alt="' + esc(c.title) + ' (' + c.d + ' mm)" loading="lazy" decoding="async" ' +
+                    'style="width:' + sizePx + 'px;height:' + sizePx + 'px;" ' +
+                    'class="object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.85)] transition-transform duration-200 group-hover:scale-110" />' +
+                '</div>' +
+                '<div class="space-y-0.5 max-w-full">' +
+                  '<div class="font-mono-tabular text-[11px] text-[#e0c892] font-medium">' + c.d + ' mm' + (c.w != null ? ' · ' + c.w + ' g' : '') + '</div>' +
+                  '<div class="text-[11px] text-[#d5cdc0] group-hover:text-[#f5e7c8] truncate">' + esc(c.mint) + '</div>' +
+                  '<div class="text-[10px] text-[#9b9182] truncate">' + esc(c.date) + '</div>' +
+                '</div>' +
+              '</a>'
+            );
+          }).join('');
+        }
+      }
+
+      // Wire Controls
+      searchEl.addEventListener('input', function () { state.search = searchEl.value; render(); });
+      trayEl.addEventListener('change', function () { state.tray = trayEl.value; render(); });
+      regionEl.addEventListener('change', function () { state.region = regionEl.value; render(); });
+      sortEl.addEventListener('change', function () { state.sort = sortEl.value; render(); });
+
+      document.querySelectorAll('.era-pill').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.era = b.getAttribute('data-era');
+          render();
+        });
+      });
+      document.querySelectorAll('.metal-pill').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.metal = b.getAttribute('data-metal');
+          render();
+        });
+      });
+
+      modeGridBtn.addEventListener('click', function () { state.view = 'grid'; render(); });
+      modeScaleBtn.addEventListener('click', function () { state.view = 'scale'; render(); });
+      scaleZoom.addEventListener('input', function () { state.pxPerMm = parseFloat(scaleZoom.value); render(); });
+      flipBtn.addEventListener('click', function () {
+        state.traySide = state.traySide === 'obv' ? 'rev' : 'obv';
+        flipBtn.textContent = state.traySide === 'rev' ? 'Show Obverses' : 'Show Reverses';
+        render();
+      });
+
+      function resetFilters() {
+        state.search = '';
+        state.era = 'ALL';
+        state.metal = 'ALL';
+        state.tray = 'ALL';
+        state.region = 'ALL';
+        state.sort = 'chrono-asc';
+        searchEl.value = '';
+        trayEl.value = 'ALL';
+        regionEl.value = 'ALL';
+        sortEl.value = 'chrono-asc';
+        render();
+      }
+      document.getElementById('cabinet-reset').addEventListener('click', resetFilters);
+      document.getElementById('empty-reset').addEventListener('click', resetFilters);
+
+      render();
+    })();
+  </script>
+</BaseLayout>

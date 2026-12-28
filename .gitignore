@@ -1,0 +1,12 @@
+# Dependencies & build output
+node_modules/
+dist/
+.astro/
+
+# Environment & logs
+.env
+.env.*
+npm-debug.log*
+
+# OS files
+.DS_Store

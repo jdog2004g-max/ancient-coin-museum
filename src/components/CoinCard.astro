@@ -1,0 +1,88 @@
+---
+import { withBase, type Coin } from '../lib/museum';
+
+interface Props {
+  coin: Coin;
+  subtitle?: string;
+  priority?: boolean;
+}
+
+const { coin, subtitle, priority = false } = Astro.props;
+
+const metalColorMap: Record<string, string> = {
+  AR: 'var(--metal-ar)',
+  AE: 'var(--metal-ae)',
+  BI: 'var(--metal-bi)',
+  AV: 'var(--metal-av)',
+};
+const metalColor = metalColorMap[coin.metal] ?? 'var(--accent)';
+const specText =
+  [
+    coin.weight_g != null ? `${coin.weight_g} g` : null,
+    coin.diameter_mm != null ? `${coin.diameter_mm} mm` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ') || '—';
+---
+
+<article class="group bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent)]/70 rounded-xl overflow-hidden transition-colors flex flex-col">
+  <a href={withBase(`/coin/${coin.slug}`)} class="block flex-1 flex flex-col">
+    <div class="coin-vitrine aspect-[4/3] w-full flex items-center justify-center p-5 overflow-hidden">
+      <div class="relative w-full h-full flex items-center justify-center">
+        <img
+          src={coin.images.obverse}
+          alt={`${coin.title} — obverse`}
+          width="320"
+          height="240"
+          loading={priority ? undefined : 'lazy'}
+          fetchpriority={priority ? 'high' : undefined}
+          decoding="async"
+          class="max-h-full max-w-full object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.65)] transition-opacity duration-300 group-hover:opacity-0 group-focus-within:opacity-0"
+        />
+        <img
+          src={coin.images.reverse}
+          alt=""
+          aria-hidden="true"
+          width="320"
+          height="240"
+          loading="lazy"
+          fetchpriority="low"
+          decoding="async"
+          class="absolute inset-0 m-auto max-h-full max-w-full object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.65)] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
+        />
+      </div>
+      <span
+        aria-hidden="true"
+        class="absolute bottom-2.5 right-3 z-10 text-[10px] uppercase tracking-[0.16em] text-[#b8ae9f]/75 opacity-0 group-hover:opacity-100 transition-opacity"
+      >
+        Reverse
+      </span>
+      <span
+        class="absolute top-2.5 left-3 z-10 px-2 py-0.5 rounded-full text-[11px] font-mono-tabular tracking-wide bg-black/55 backdrop-blur-sm border border-white/10"
+        style={`color:${metalColor}`}
+      >
+        {coin.metal}
+      </span>
+    </div>
+
+    <div class="p-4 flex-1 flex flex-col justify-between gap-2.5">
+      <div>
+        <div class="flex items-center justify-between gap-2 text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+          <span>{coin.date_label}</span>
+          <span class="font-mono-tabular">No. {String(coin.id).padStart(2, '0')}</span>
+        </div>
+        <h3 class="font-display text-lg font-semibold leading-snug text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors mt-1">
+          {coin.title}
+        </h3>
+        {subtitle && (
+          <p class="text-xs text-[var(--accent)] mt-1">{subtitle}</p>
+        )}
+      </div>
+
+      <div class="pt-2.5 border-t border-[var(--border)] flex items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
+        <span class="truncate">{coin.mint}</span>
+        <span class="font-mono-tabular shrink-0">{specText}</span>
+      </div>
+    </div>
+  </a>
+</article>

@@ -1,0 +1,366 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { allCoins, withBase } from '../lib/museum';
+
+const compareCoins = allCoins.map((c) => ({
+  id: c.id,
+  slug: c.slug,
+  title: c.title,
+  date: c.date_label,
+  era: c.era,
+  mint: c.mint,
+  region: c.region,
+  modern: c.modern_location,
+  denom: c.denomination || '—',
+  metal: c.metal,
+  metalName: c.metal_name,
+  grade: c.grade,
+  w: c.weight_g,
+  d: c.diameter_mm,
+  axis: c.die_axis_h,
+  ref: c.references || '—',
+  obv: c.obverse || '—',
+  rev: c.reverse || '—',
+  prov: c.provenance.map((p) => p.title + (p.date ? ` (${p.date})` : '')),
+  imgObv: c.images.obverse,
+  imgRev: c.images.reverse,
+  imgMerged: c.images.merged ?? c.images.obverse,
+}));
+
+const findSlug = (id: number) => allCoins.find((c) => c.id === id)?.slug ?? allCoins[0].slug;
+
+const presets = [
+  { label: 'AD 69 Civil War: Otho vs. Vespasian', a: findSlug(69), b: findSlug(26) },
+  { label: 'Greek Fauna: Arados Bee vs. Athens Owl', a: findSlug(70), b: findSlug(3) },
+  { label: 'Scale Extremes: 7 mm Kyme vs. 37 mm Ptolemy IV', a: findSlug(25), b: findSlug(8) },
+  { label: 'AD 238: Pupienus vs. Balbinus', a: findSlug(57), b: findSlug(65) },
+  { label: '7th-C. Rivals: Heraclius AV vs. Khusru II AR', a: findSlug(19), b: findSlug(20) },
+];
+---
+
+<BaseLayout
+  title="Side-by-Side Coin Comparator"
+  description="Compare any two ancient coins from the JG Numismatic Collection side by side—paired obverse, reverse, and merged photography, proportional millimeter scaling, metrology, inscriptions, and provenance."
+  activeNav="compare"
+>
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-6">
+    <div class="space-y-2 max-w-3xl">
+      <div class="text-xs uppercase tracking-[0.2em] text-[var(--accent)] font-medium">
+        Comparative Study Desk
+      </div>
+      <h1 class="font-display text-4xl sm:text-5xl font-medium text-[var(--ink)]">
+        Side-by-Side Coin Comparator
+      </h1>
+      <p class="text-sm text-[var(--ink-secondary)] leading-relaxed">
+        Place any two artifacts from the collection side by side to study portraiture, engraving style, struck scale, metallurgy, and historical context.
+      </p>
+    </div>
+
+    <!-- Quick-Compare Curated Presets -->
+    <div class="space-y-2">
+      <div class="text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)] font-semibold">
+        Curated Comparisons
+      </div>
+      <div class="flex flex-wrap gap-2" id="compare-presets">
+        {presets.map((p) => (
+          <button
+            type="button"
+            data-preset-a={p.a}
+            data-preset-b={p.b}
+            class="preset-btn min-h-[34px] px-3 py-1.5 rounded-full text-xs border border-[var(--border)] bg-[var(--bg-elevated)] hover:border-[var(--accent)] text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Coin Selectors & View Controls -->
+    <div class="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-11 gap-3 items-end">
+        <div class="md:col-span-5">
+          <label for="select-coin-a" class="block text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold mb-1">
+            Artifact A
+          </label>
+          <select
+            id="select-coin-a"
+            class="w-full min-h-[40px] px-3 py-2 rounded-md text-xs bg-[var(--bg)] border border-[var(--border)] text-[var(--ink)] cursor-pointer"
+          >
+            {allCoins.map((c) => (
+              <option value={c.slug}>
+                No. {String(c.id).padStart(2, '0')} · {c.date_label} — {c.title}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div class="md:col-span-1 flex justify-center">
+          <button
+            id="swap-coins"
+            type="button"
+            title="Swap Artifact A and B"
+            aria-label="Swap Artifact A and Artifact B"
+            class="min-h-[40px] min-w-[40px] rounded-md border border-[var(--border-strong)] bg-[var(--bg)] hover:border-[var(--accent)] text-sm text-[var(--ink)] cursor-pointer"
+          >
+            &#8644;
+          </button>
+        </div>
+
+        <div class="md:col-span-5">
+          <label for="select-coin-b" class="block text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold mb-1">
+            Artifact B
+          </label>
+          <select
+            id="select-coin-b"
+            class="w-full min-h-[40px] px-3 py-2 rounded-md text-xs bg-[var(--bg)] border border-[var(--border)] text-[var(--ink)] cursor-pointer"
+          >
+            {allCoins.map((c) => (
+              <option value={c.slug}>
+                No. {String(c.id).padStart(2, '0')} · {c.date_label} — {c.title}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--bg)] overflow-hidden text-xs" role="group" aria-label="Photograph side">
+          <button type="button" data-side="obv" class="side-btn min-h-[34px] px-3 py-1 bg-[var(--accent)] text-[var(--accent-ink)] font-medium cursor-pointer">Obverse</button>
+          <button type="button" data-side="rev" class="side-btn min-h-[34px] px-3 py-1 border-l border-[var(--border)] text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer">Reverse</button>
+          <button type="button" data-side="merged" class="side-btn min-h-[34px] px-3 py-1 border-l border-[var(--border)] text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer">Merged</button>
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs text-[var(--ink-secondary)] cursor-pointer select-none">
+          <input id="toggle-true-scale" type="checkbox" checked class="accent-[var(--accent)]" />
+          <span>Proportional True-to-Scale View</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Scale Status Notice -->
+    <div id="compare-scale-note" hidden class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs text-[var(--ink-secondary)] flex flex-wrap items-center justify-between gap-2"></div>
+
+    <!-- Side-by-Side Visual Vitrine -->
+    <div class="coin-vitrine rounded-2xl border border-[var(--border-strong)] p-6 sm:p-10">
+      <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+        <div id="vitrine-a" class="flex flex-col items-center gap-4 text-center"></div>
+        <div id="vitrine-b" class="flex flex-col items-center gap-4 text-center"></div>
+      </div>
+      <div id="compare-ruler-wrap" hidden class="relative z-10 mt-8 pt-5 border-t border-white/10 flex flex-col items-center gap-1.5">
+        <div class="text-[10px] uppercase tracking-[0.18em] text-[#d5c8b0]/80">Shared Millimeter Scale</div>
+        <div id="compare-ruler-svg"></div>
+      </div>
+    </div>
+
+    <!-- Semantic Attribution & Metrology Comparison Table -->
+    <div class="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-xl overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[600px]">
+        <caption class="visually-hidden">Side-by-side numismatic attribution, metrology, inscriptions, and provenance comparison</caption>
+        <thead>
+          <tr class="border-b border-[var(--border-strong)] bg-[var(--bg)]/60">
+            <th scope="col" class="px-4 py-3 text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)] w-44">Attribute</th>
+            <th scope="col" id="th-a" class="px-4 py-3 font-display text-lg font-semibold text-[var(--ink)]">Artifact A</th>
+            <th scope="col" id="th-b" class="px-4 py-3 font-display text-lg font-semibold text-[var(--ink)]">Artifact B</th>
+          </tr>
+        </thead>
+        <tbody id="compare-tbody" class="divide-y divide-[var(--border)]"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <script
+    is:inline
+    define:vars={{
+      compareCoins,
+      defaultA: findSlug(69),
+      defaultB: findSlug(26),
+      baseUrl: withBase('/'),
+    }}
+  >
+    (function () {
+      var state = {
+        a: defaultA,
+        b: defaultB,
+        side: 'obv',
+        trueScale: true,
+      };
+
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var qa = params.get('a');
+        var qb = params.get('b');
+        if (qa && compareCoins.some(function (c) { return c.slug === qa; })) state.a = qa;
+        if (qb && compareCoins.some(function (c) { return c.slug === qb; })) state.b = qb;
+        if (qa && !qb && state.a === state.b) {
+          var alt = compareCoins.find(function (c) { return c.slug !== state.a; });
+          if (alt) state.b = alt.slug;
+        }
+      } catch (e) {}
+
+      var selA = document.getElementById('select-coin-a');
+      var selB = document.getElementById('select-coin-b');
+      var scaleToggle = document.getElementById('toggle-true-scale');
+      var scaleNote = document.getElementById('compare-scale-note');
+      var rulerWrap = document.getElementById('compare-ruler-wrap');
+      var rulerSvg = document.getElementById('compare-ruler-svg');
+      var vitA = document.getElementById('vitrine-a');
+      var vitB = document.getElementById('vitrine-b');
+      var thA = document.getElementById('th-a');
+      var thB = document.getElementById('th-b');
+      var tbody = document.getElementById('compare-tbody');
+      var prefix = baseUrl.replace(/\/$/, '');
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, function (ch) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+        });
+      }
+
+      function pick(slug) {
+        return compareCoins.find(function (c) { return c.slug === slug; }) || compareCoins[0];
+      }
+
+      function imgFor(c) {
+        if (state.side === 'rev') return c.imgRev;
+        if (state.side === 'merged') return c.imgMerged;
+        return c.imgObv;
+      }
+
+      function renderRuler(pxPerMm, maxMm) {
+        var ceilMm = Math.max(20, Math.ceil(maxMm / 10) * 10);
+        var padL = 14, padR = 32;
+        var w = Math.round(ceilMm * pxPerMm) + padL + padR;
+        var ticks = '';
+        for (var mm = 0; mm <= ceilMm; mm += 5) {
+          var x = padL + mm * pxPerMm;
+          var major = mm % 10 === 0;
+          ticks += '<line x1="' + x.toFixed(1) + '" y1="0" x2="' + x.toFixed(1) + '" y2="' + (major ? 12 : 7) + '" stroke="#cba868" stroke-width="' + (major ? 1.5 : 1) + '" />';
+          if (major) {
+            ticks += '<text x="' + x.toFixed(1) + '" y="24" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="#d5c8b0">' + mm + (mm === ceilMm ? ' mm' : '') + '</text>';
+          }
+        }
+        rulerSvg.innerHTML =
+          '<svg width="' + w + '" height="30" viewBox="0 0 ' + w + ' 30" class="max-w-full h-auto" role="img" aria-label="Shared millimeter scale bar">' +
+          '<line x1="' + padL + '" y1="0.75" x2="' + (padL + ceilMm * pxPerMm).toFixed(1) + '" y2="0.75" stroke="#cba868" stroke-width="1.4" />' +
+          ticks +
+          '</svg>';
+      }
+
+      function syncUrl() {
+        try {
+          var url = new URL(window.location.href);
+          url.searchParams.set('a', state.a);
+          url.searchParams.set('b', state.b);
+          window.history.replaceState({}, '', url.toString());
+        } catch (e) {}
+      }
+
+      function render() {
+        selA.value = state.a;
+        selB.value = state.b;
+        var a = pick(state.a);
+        var b = pick(state.b);
+
+        document.querySelectorAll('.side-btn').forEach(function (btn, idx) {
+          var on = btn.getAttribute('data-side') === state.side;
+          btn.className = on
+            ? 'side-btn min-h-[34px] px-3 py-1 ' + (idx > 0 ? 'border-l border-[var(--border)] ' : '') + 'bg-[var(--accent)] text-[var(--accent-ink)] font-medium cursor-pointer'
+            : 'side-btn min-h-[34px] px-3 py-1 ' + (idx > 0 ? 'border-l border-[var(--border)] ' : '') + 'text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer';
+        });
+
+        var canScale = a.d != null && b.d != null && state.side !== 'merged';
+        var useScale = state.trueScale && canScale;
+        var pxPerMm = 6.2;
+
+        if (state.trueScale && state.side === 'merged') {
+          scaleNote.hidden = false;
+          scaleNote.innerHTML = '<span>Switch to <strong>Obverse</strong> or <strong>Reverse</strong> for proportional millimeter scaling.</span>';
+          rulerWrap.hidden = true;
+        } else if (state.trueScale && !canScale) {
+          scaleNote.hidden = false;
+          scaleNote.innerHTML = '<span><strong>Proportional scale unavailable</strong> — diameter unmeasured on one or both coins. Showing balanced side-by-side photography.</span>';
+          rulerWrap.hidden = true;
+        } else if (useScale) {
+          var maxD = Math.max(a.d, b.d);
+          pxPerMm = maxD > 32 ? 5.6 : 6.4;
+          scaleNote.hidden = true;
+          rulerWrap.hidden = false;
+          renderRuler(pxPerMm, maxD);
+        } else {
+          scaleNote.hidden = true;
+          rulerWrap.hidden = true;
+        }
+
+        function cardHtml(c) {
+          var sizeStyle = useScale
+            ? 'width:' + Math.round(c.d * pxPerMm) + 'px;height:' + Math.round(c.d * pxPerMm) + 'px;'
+            : 'max-height:240px;max-width:100%;';
+          var spec = (c.d != null ? c.d + ' mm' : '—') + ' · ' + (c.w != null ? c.w + ' g' : '—');
+          return (
+            '<div class="min-h-[240px] flex items-center justify-center w-full">' +
+              '<img src="' + esc(imgFor(c)) + '" alt="' + esc(c.title) + '" style="' + sizeStyle + '" class="object-contain drop-shadow-[0_16px_28px_rgba(0,0,0,0.82)] transition-all duration-300" />' +
+            '</div>' +
+            '<div class="space-y-1">' +
+              '<div class="text-xs font-mono-tabular text-[#dfc48c]">No. ' + String(c.id).padStart(2, '0') + ' · ' + esc(c.date) + ' · ' + esc(spec) + '</div>' +
+              '<h2 class="font-display text-2xl font-semibold text-[#f3ece0]">' + esc(c.title) + '</h2>' +
+              '<a href="' + prefix + '/coin/' + esc(c.slug) + '" class="inline-block text-xs text-[#cba868] hover:underline pt-0.5">Inspect Full Plaque &rarr;</a>' +
+            '</div>'
+          );
+        }
+
+        vitA.innerHTML = cardHtml(a);
+        vitB.innerHTML = cardHtml(b);
+        thA.textContent = a.title;
+        thB.textContent = b.title;
+
+        var rows = [
+          ['Date Struck', a.date, b.date],
+          ['Civilization', a.era, b.era],
+          ['Denomination', a.denom, b.denom],
+          ['Ancient Mint', a.mint + ' (' + a.modern + ')', b.mint + ' (' + b.modern + ')'],
+          ['Metal & Grade', a.metalName + ' (' + a.metal + ') · ' + a.grade, b.metalName + ' (' + b.metal + ') · ' + b.grade],
+          ['Weight', a.w != null ? a.w + ' g' : '—', b.w != null ? b.w + ' g' : '—'],
+          ['Diameter', a.d != null ? a.d + ' mm' : '—', b.d != null ? b.d + ' mm' : '—'],
+          ['Die Axis', a.axis != null ? a.axis + 'h' : '—', b.axis != null ? b.axis + 'h' : '—'],
+          ['References', a.ref, b.ref],
+          ['Obverse', a.obv, b.obv],
+          ['Reverse', a.rev, b.rev],
+          ['Provenance', a.prov.length ? 'ex ' + a.prov.join('; ex ') : '—', b.prov.length ? 'ex ' + b.prov.join('; ex ') : '—'],
+        ];
+
+        tbody.innerHTML = rows.map(function (r) {
+          var mono = r[0] === 'Weight' || r[0] === 'Diameter' || r[0] === 'Die Axis' || r[0] === 'References' || r[0] === 'Date Struck';
+          var cls = mono ? 'font-mono-tabular text-xs' : 'text-xs sm:text-sm';
+          return (
+            '<tr>' +
+              '<th scope="row" class="px-4 py-3 text-[var(--ink-muted)] font-medium align-top">' + esc(r[0]) + '</th>' +
+              '<td class="px-4 py-3 text-[var(--ink-secondary)] align-top ' + cls + '">' + esc(r[1]) + '</td>' +
+              '<td class="px-4 py-3 text-[var(--ink-secondary)] align-top ' + cls + '">' + esc(r[2]) + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        syncUrl();
+      }
+
+      selA.addEventListener('change', function () { state.a = selA.value; render(); });
+      selB.addEventListener('change', function () { state.b = selB.value; render(); });
+      scaleToggle.addEventListener('change', function () { state.trueScale = scaleToggle.checked; render(); });
+      document.getElementById('swap-coins').addEventListener('click', function () {
+        var tmp = state.a; state.a = state.b; state.b = tmp; render();
+      });
+      document.querySelectorAll('.side-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { state.side = btn.getAttribute('data-side'); render(); });
+      });
+      document.querySelectorAll('.preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.a = btn.getAttribute('data-preset-a');
+          state.b = btn.getAttribute('data-preset-b');
+          render();
+        });
+      });
+
+      render();
+    })();
+  </script>
+</BaseLayout>
