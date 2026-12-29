@@ -1,7 +1,7 @@
 {
   "museum": {
     "title": "JG Numismatic Collection — 1,166 Years in Silver, Bronze & Gold",
-    "generated_at": "2026-12-27",
+    "generated_at": "2026-12-28",
     "coin_count": 70,
     "mint_count": 37,
     "year_range": {
@@ -357,7 +357,7 @@
       "die_axis_h": null,
       "references": "N#148071",
       "description": "Produced in the Ionian city of Phokaia, famous for its far-reaching seafaring expeditions and colony-building across the Mediterranean. This early 5th-century BC silver piece showcases the rapid evolution of Greek archaic art into classical realism. The refined features of the nymph or goddess Artemis exhibit styled hair curls, while the reverse punch mark carries on the archaic minting traditions of western Asia Minor.",
-      "obverse": "Helmeted female head facing left, hair in sakkos and wearing a rosette-earing",
+      "obverse": "Helmeted female head facing left, hair in sakkos and wearing a rosette-earring",
       "reverse": "Quadripartite incuse square",
       "provenance": [],
       "exhibitions": [
@@ -553,7 +553,7 @@
       "diameter_mm": 7,
       "die_axis_h": 5,
       "references": "N#150569",
-      "description": "Hemiobol \\(1/2 Obol \\| 1/12 Drachm\\)\\, Mylasa \\(Caria\\)\n\nThis tiny silver coin comes from **Mylasa**, an important city in ancient **Caria**, located in southwestern Asia Minor. Mylasa was known for its distinctive Carian culture, its devotion to local deities like Zeus Labraundos, and its integration into the wider Greek world through both conflict and commerce. By the 5th century BCE, Mylasa had begun issuing its own coinage, reflecting both its autonomy and growing participation in regional trade networks.",
+      "description": "This tiny silver coin comes from **Mylasa**, an important city in ancient **Caria**, located in southwestern Asia Minor. Mylasa was known for its distinctive Carian culture, its devotion to local deities like Zeus Labraundos, and its integration into the wider Greek world through both conflict and commerce. By the 5th century BC, Mylasa had begun issuing its own coinage, reflecting both its autonomy and growing participation in regional trade networks.",
       "obverse": "Forepart of lion right, head left",
       "reverse": "Facing lion’s scalp",
       "provenance": [],
@@ -601,7 +601,7 @@
       "die_axis_h": null,
       "references": "N#185999",
       "description": "Issued by the influential Propontis port city of Kyzikos, strategically positioned along the vital Black Sea grain trade routes. The obverse depicts the forepart of a fierce wild boar paired with a small tunny fish—the official civic seal of Kyzikos. This dual imagery ensured instant recognition across ancient Aegean markets.",
-      "obverse": "Forepart of a boar left, retrograde K on its shoulder. To right, tunny upward",
+      "obverse": "Forepart of a boar left, retrograde K on its shoulder. To right, tunny upward.",
       "reverse": "Head of a lion left. To upper left, head of panther facing and all within an incuse square.",
       "provenance": [],
       "exhibitions": [
@@ -625,7 +625,7 @@
     {
       "id": 41,
       "slug": "siglos-archaemenid-kings-sardes-41",
-      "title": "Siglos, Archaemenid Kings, Sardes",
+      "title": "Siglos, Achaemenid Kings, Sardes",
       "rulers": [],
       "denomination": "",
       "mint": "Sardes",
@@ -906,7 +906,7 @@
     {
       "id": 56,
       "slug": "obol-laranda-lucaonia-56",
-      "title": "Obol, Laranda (Lucaonia)",
+      "title": "Obol, Laranda (Lycaonia)",
       "rulers": [],
       "denomination": "Obol",
       "mint": "Laranda",
@@ -978,7 +978,7 @@
       "diameter_mm": 18,
       "die_axis_h": 7,
       "references": "N#464951",
-      "description": "This silver drachm was minted in **Ephesos**, a major Ionian city renowned for its wealth, maritime trade, and the Temple of Artemis—one of the Seven Wonders of the Ancient World. Struck during the early Hellenistic period under the authority of **Lysimachus**, one of Alexander the Great’s generals, the coin bears the name and imagery of **Alexander III**, whose posthumous coinage remained in widespread use for decades following his death in 323 BCE.\n\nThe **drachm**, a mid-value silver denomination, was widely used in commerce throughout the eastern Mediterranean and continued to circulate due to its reliability and the prestige of Alexander’s legacy. Mints like Ephesos played a key role in producing these coins to support the economies of the successor kingdoms (Diadochi) during a time of shifting control and frequent conflict.\n\nThe **obverse** depicts **Heracles**, the mythic hero and ancestor of Alexander, shown beardless and wearing the **Nemean lion skin headdress**, symbolizing strength and divine favor. The **reverse** features **Zeus**, king of the gods, seated on a throne holding an eagle and scepter—reinforcing themes of divine authority and kingship. The legend **ΑΛΕΞΑΝΔΡΟΥ** (“of Alexander”) affirms the enduring political and symbolic power of his name.",
+      "description": "This silver drachm was minted in **Ephesos**, a major Ionian city renowned for its wealth, maritime trade, and the Temple of Artemis—one of the Seven Wonders of the Ancient World. Struck during the early Hellenistic period under the authority of **Lysimachus**, one of Alexander the Great’s generals, the coin bears the name and imagery of **Alexander III**, whose posthumous coinage remained in widespread use for decades following his death in 323 BC.\n\nThe **drachm**, a mid-value silver denomination, was widely used in commerce throughout the eastern Mediterranean and continued to circulate due to its reliability and the prestige of Alexander’s legacy. Mints like Ephesos played a key role in producing these coins to support the economies of the successor kingdoms (Diadochi) during a time of shifting control and frequent conflict.\n\nThe **obverse** depicts **Heracles**, the mythic hero and ancestor of Alexander, shown beardless and wearing the **Nemean lion skin headdress**, symbolizing strength and divine favor. The **reverse** features **Zeus**, king of the gods, seated on a throne holding an eagle and scepter—reinforcing themes of divine authority and kingship. The legend **ΑΛΕΞΑΝΔΡΟΥ** (“of Alexander”) affirms the enduring political and symbolic power of his name.",
       "obverse": "Head of beardless Heracles right wearing lion skin headdress.",
       "reverse": "ΑΛΕΞΑΝΔΡΟΥ, Zeus seated on stool-throne left, eagle on outstretched right hand, sceptre in left hand; Ε-Φ flanking bee in left field.",
       "provenance": [],
@@ -1073,7 +1073,7 @@
       "diameter_mm": 20,
       "die_axis_h": 6,
       "references": "N#452706",
-      "description": "Hemiobol \\(1/2 Obol \\| 1/12 Drachm\\)\\, Ptolemy III Euergetes\\, Ptolemaic Kingdom\n\nThis small bronze **hemiobol** was issued during the reign of **Ptolemy III Euergetes**, the third king of the Ptolemaic dynasty and one of its most successful rulers. Under his leadership, Egypt reached the height of its territorial expansion, and internal stability allowed for the flourishing of trade, infrastructure, and coinage. The Ptolemaic monetary system was highly developed, with bronze coins like this used widely for small transactions in both urban and rural marketplaces.\n\nOn the **obverse** is a striking image of **Zeus Ammon**, portrayed with a **diademed head and ram’s horn**—a syncretic symbol blending the supreme Greek god Zeus with the Egyptian deity Amun. This powerful fusion conveyed both divine authority and legitimacy, emphasizing the Ptolemies’ dual role as Hellenistic kings and pharaohs of Egypt.\n\nThe **reverse** shows the dynastic emblem of the **eagle standing left on a thunderbolt**, wings closed, symbolizing Zeus and the king’s divine sanction. The legend **ΠTOΛEMAIOY BAΣIΛEΩΣ** (\"of King Ptolemy\") affirms royal authority. The **club** in the left field alludes to Heracles, a frequent symbol of strength and royal lineage in Hellenistic iconography.",
+      "description": "This small bronze **hemiobol** was issued during the reign of **Ptolemy III Euergetes**, the third king of the Ptolemaic dynasty and one of its most successful rulers. Under his leadership, Egypt reached the height of its territorial expansion, and internal stability allowed for the flourishing of trade, infrastructure, and coinage. The Ptolemaic monetary system was highly developed, with bronze coins like this used widely for small transactions in both urban and rural marketplaces.\n\nOn the **obverse** is a striking image of **Zeus Ammon**, portrayed with a **diademed head and ram’s horn**—a syncretic symbol blending the supreme Greek god Zeus with the Egyptian deity Amun. This powerful fusion conveyed both divine authority and legitimacy, emphasizing the Ptolemies’ dual role as Hellenistic kings and pharaohs of Egypt.\n\nThe **reverse** shows the dynastic emblem of the **eagle standing left on a thunderbolt**, wings closed, symbolizing Zeus and the king’s divine sanction. The legend **ΠTOΛEMAIOY BAΣIΛEΩΣ** (\"of King Ptolemy\") affirms royal authority. The **club** in the left field alludes to Heracles, a frequent symbol of strength and royal lineage in Hellenistic iconography.",
       "obverse": "Diademed head of Zeus Ammon to right, with ram's horn over diadem.",
       "reverse": "ΠTOΛEMAIOY BAΣIΛEΩΣ, Eagle with closed wings standing left on thunderbolt; in left field, club.",
       "provenance": [],
@@ -1096,7 +1096,7 @@
     {
       "id": 48,
       "slug": "quadrigatus-didrachm-rome-48",
-      "title": "Quadrigatus (didrachm), Rome",
+      "title": "Quadrigatus (Didrachm), Rome",
       "rulers": [],
       "denomination": "Quadrigatus",
       "mint": "Rome",
@@ -1221,7 +1221,7 @@
       "weight_g": 15.85,
       "diameter_mm": 31,
       "die_axis_h": 6,
-      "references": "BMC 27, SNG von Aulock 4782, SNG Post 373",
+      "references": "BMC 27; SNG von Aulock 4782; SNG Post 373",
       "description": "Magistrate Deino (ΔEI-NO). Features a crisp, deep rectangular Attalid/cistophoric bow-in-bowcase (gorytos) countermark applied unusually to the reverse at 4 o'clock—evidence of c. 180s–170s BC Pergamene monetary revaluation.",
       "obverse": "Helmeted head of Athena right.",
       "reverse": "ΔEI-NO across fields, Nike walking left, pomegranate in left field; deep rectangular Attalid/cistophoric bow-in-bowcase (gorytos) countermark at 4h over the O.",
@@ -1319,10 +1319,10 @@
       "weight_g": 16.05,
       "diameter_mm": 34,
       "die_axis_h": 6,
-      "references": "SNG COP #1046-8",
+      "references": "SNG Cop 1046–1048",
       "description": "Issued by the island of Thassos during the 2nd century BC, reflecting the dramatic, broad-planchet artistic style of the late Hellenistic era. The obverse features a youthful, ivy-wreathed head of Dionysos, god of wine, while the reverse depicts Heracles holding a club and lion skin alongside the bold Greek legend ΣΩΤΗΡΟΣ (\"Savior\").",
       "obverse": "Head of the young Dionysos to right, wearing ivy wreath",
-      "reverse": "ΗΡΑΚΛΕΟΥΣ ΣΩΤΗΡΟΣ ΘΑΣΙΩΝ Μ, Herakles standing left, nude but for lion skin over his shoulder and left arm.He is resting his right hand on club and to his left, Μ",
+      "reverse": "ΗΡΑΚΛΕΟΥΣ ΣΩΤΗΡΟΣ ΘΑΣΙΩΝ Μ, Herakles standing left, nude but for lion skin over his shoulder and left arm. He is resting his right hand on club and to his left, Μ",
       "provenance": [],
       "exhibitions": [
         "Main Tray"
@@ -1462,7 +1462,7 @@
       "die_axis_h": null,
       "references": "RRC 353/1d",
       "description": "Minted in 85 BC, this denarius illustrates how Roman moneyers used coin designs to honor their family ancestry. The obverse displays Apollo alongside a thunderbolt, while the reverse depicts Cupid riding a goat beneath two ceremonial caps (*pilei*), referencing the family's ancient religious roots in Tusculum.",
-      "obverse": "MN·FONTEI / C·F. Laureate head of Apollo, right; below, thunderbolt. Border of dots.",
+      "obverse": "MN·FONTEI / C·F, Laureate head of Apollo, right; below, thunderbolt. Border of dots.",
       "reverse": "Cupid on goat, right; around, laurel-wreath. Border of dots.",
       "provenance": [],
       "exhibitions": [
@@ -1485,7 +1485,7 @@
     {
       "id": 51,
       "slug": "ae-mithrandes-vi-pontus-anatolia-51",
-      "title": "AE, Mithrandes VI, Pontus (Anatolia)",
+      "title": "AE, Mithradates VI, Pontus (Anatolia)",
       "rulers": [],
       "denomination": "AE",
       "mint": "Amastris",
@@ -1509,7 +1509,7 @@
       "references": "Amastris Waddington 1925 17",
       "description": "Struck under Pontus’s formidable king, Mithradates VI \"The Great,\" Rome's fiercest enemy in the East. The obverse showcases a terrifying facing head of Medusa set upon the scaly Aegis shield of Athena, while the reverse shows Nike advancing with a palm branch, functioning as overt anti-Roman military propaganda.",
       "obverse": "Head of Medusa (gorgon) in the centre of an aegis",
-      "reverse": "ΑΜΑΣΤΡΕΩΣ - Nike, draped, carrying a palm decorated with ribbons on her shoulder",
+      "reverse": "ΑΜΑΣΤΡΕΩΣ, Nike, draped, carrying a palm decorated with ribbons on her shoulder",
       "provenance": [],
       "exhibitions": [],
       "images": {
@@ -1548,10 +1548,10 @@
       "weight_g": 4.13,
       "diameter_mm": 18,
       "die_axis_h": 1,
-      "references": "HGC 7, 424, RG 57, SNG Stancomb 781",
+      "references": "HGC 7, 424; RG 57; SNG Stancomb 781",
       "description": "Struck at Sinope under Mithradates VI of Pontus (c. 85–65 BC). AE18 / Dichalkon (18 mm, 4.13 g) featuring a draped bust wearing a Persian/Pontic bashlyk on the obverse and an upright cornucopia flanked by the star-topped pilei of the Dioskouroi on the reverse.",
       "obverse": "Draped bust right, wearing bashlyk (Persian/Pontic tiara).",
-      "reverse": "ΣΙΝΩ - ΠΗΣ, upright cornucopia flanked by two pilei of the Dioskouroi, each surmounted by an eight-pointed star; no monogram in fields.",
+      "reverse": "ΣΙΝΩ - ΠΗΣ, Upright cornucopia flanked by two pilei of the Dioskouroi, each surmounted by an eight-pointed star; no monogram in fields.",
       "provenance": [],
       "exhibitions": [],
       "images": {
@@ -1595,7 +1595,7 @@
       "die_axis_h": null,
       "references": "RRC 443/1",
       "description": "Struck in 49–48 BC by Caesar's mobile military mint as he crossed the Rubicon to ignite civil war. The obverse shows an elephant trampling a horned serpent (dragon), symbolizing victory over Gaul, while the reverse displays priestly implements celebrating his position as *Pontifex Maximus* (High Priest).",
-      "obverse": "CAESAR. Elephant, right, trampling dragon/snake. Border of dots.",
+      "obverse": "CAESAR, Elephant, right, trampling dragon/snake. Border of dots.",
       "reverse": "Pontifical emblems - culullus, aspergillum, axe and apex. Border of dots.",
       "provenance": [],
       "exhibitions": [
@@ -1642,9 +1642,9 @@
       "diameter_mm": 20,
       "die_axis_h": 3,
       "references": "RRC 453/1",
-      "description": "Struck in 47 BC during Julius Caesar's dictatorship. The obverse carries a striking, wild-haired facing mask of Medusa, while the reverse depicts Aurora leading the four horses of the sun. This design honors an ancestor who reformed the famous Roman flute-players' guild (tibicines)",
-      "obverse": "L PLAVTIVS - Head of Medusa facing, with coiled snake on either side; below, part of moneyer mark. Border of dots.",
-      "reverse": "PLANCV - Aurora facing with spread wings, holding palm-branch in left hand and leading four horses of the Sun with right hand; below, part of moneyer mark. Border of dots.",
+      "description": "Struck in 47 BC during Julius Caesar's dictatorship. The obverse carries a striking, wild-haired facing mask of Medusa, while the reverse depicts Aurora leading the four horses of the sun. This design honors an ancestor who reformed the famous Roman flute-players' guild (tibicines).",
+      "obverse": "L PLAVTIVS, Head of Medusa facing, with coiled snake on either side; below, part of moneyer mark. Border of dots.",
+      "reverse": "PLANCV, Aurora facing with spread wings, holding palm-branch in left hand and leading four horses of the Sun with right hand; below, part of moneyer mark. Border of dots.",
       "provenance": [],
       "exhibitions": [
         "Animals",
@@ -1692,7 +1692,7 @@
       "references": "N#379202",
       "description": "This silver **denarius** was struck by **Mark Antony** in the lead-up to the final war of the Roman Republic, likely minted at a military mint in the eastern Mediterranean shortly before the Battle of Actium. Part of a broader series known as the *legionary denarii*, these coins were issued to pay Antony’s legions and naval forces as he prepared for conflict with Octavian (later Augustus).\n\nThis particular issue honors **Legio VIII**, one of the legions loyal to Antony. These denarii served both a practical function—as military pay—and a political one, reinforcing Antony’s authority and direct connection to the army. Despite being struck in debased silver compared to earlier Republican issues, they circulated widely and remained in use well into the imperial period due to their large volume and military association.\n\nThe **obverse** features a **galley (warship)** under sail, symbolizing Antony’s command of a powerful fleet and the maritime nature of the impending conflict. The **reverse** shows a **legionary eagle (aquila)** between two **military standards (signa)**, emphasizing military discipline, loyalty, and the importance of the Roman legions in determining political power.",
       "obverse": "ANT·AVG III·VIR·R·P·C, Ship, right, with scepter tied with fillet on prow. Border of dots.",
-      "reverse": "LEG VIII, Legionnary eagle (aquila) between two military enseigns.",
+      "reverse": "LEG VIII, Legionary eagle (aquila) between two military ensigns.",
       "provenance": [],
       "exhibitions": [],
       "images": {
@@ -1735,8 +1735,8 @@
       "diameter_mm": 26,
       "die_axis_h": 11,
       "references": "N#247579",
-      "description": "This distinctive bronze **as** was struck in the Roman colony of **Nemausus** (modern-day Nîmes in southern Gaul) during the reign of **Augustus**, Rome’s first emperor. Issued between **10 and 14 AD**, it commemorates both Augustus' consolidation of power and the pivotal role of **Marcus Agrippa**, his closest ally and son-in-law. The coin also celebrates Rome’s conquest of Egypt following the defeat of Antony and Cleopatra at the Battle of Actium in 31 BCE.\n\nProvincial issues like this were struck to serve the needs of local economies while reinforcing loyalty to the emperor and projecting the prestige of Roman authority to the provinces. The imagery on this coin is rich in symbolism and distinctly propagandistic.\n\nThe **obverse** features the **confronted heads of Augustus and Agrippa**, both shown with laureate or rostral crowns, underscoring their unity and joint contribution to Roman victory and stability. Agrippa’s inclusion reflects his continued importance even after death in 12 BCE.\n\nThe **reverse** shows a **crocodile chained to a palm tree**, a vivid symbol of **Egypt subdued**. The inscription **COL NEM** (\"Colony of Nemausus\") refers to the veteran colony established there, likely composed of soldiers who had served in the Egyptian campaign. The crocodile design, unique in Roman coinage, quickly became an emblem of local pride and Roman imperial triumph.",
-      "obverse": "IMP DIVI F P P, Heads of Agrippa (left) and Augustus (right) back to back Agrippa wearing combined rostral crown and laurel wreath and Augustus is laureate.",
+      "description": "This distinctive bronze **as** was struck in the Roman colony of **Nemausus** (modern-day Nîmes in southern Gaul) during the reign of **Augustus**, Rome’s first emperor. Issued between **AD 10 and 14**, it commemorates both Augustus' consolidation of power and the pivotal role of **Marcus Agrippa**, his closest ally and son-in-law. The coin also celebrates Rome’s conquest of Egypt following the defeat of Antony and Cleopatra at the Battle of Actium in 31 BC.\n\nProvincial issues like this were struck to serve the needs of local economies while reinforcing loyalty to the emperor and projecting the prestige of Roman authority to the provinces. The imagery on this coin is rich in symbolism and distinctly propagandistic.\n\nThe **obverse** features the **confronted heads of Augustus and Agrippa**, both shown with laureate or rostral crowns, underscoring their unity and joint contribution to Roman victory and stability. Agrippa’s inclusion reflects his continued importance even after death in 12 BC.\n\nThe **reverse** shows a **crocodile chained to a palm tree**, a vivid symbol of **Egypt subdued**. The inscription **COL NEM** (\"Colony of Nemausus\") refers to the veteran colony established there, likely composed of soldiers who had served in the Egyptian campaign. The crocodile design, unique in Roman coinage, quickly became an emblem of local pride and Roman imperial triumph.",
+      "obverse": "IMP DIVI F P P, Heads of Agrippa (left) and Augustus (right) back to back; Agrippa wearing combined rostral crown and laurel wreath and Augustus is laureate.",
       "reverse": "COL NEM, Crocodile chained to palm-shoot with long vertical fronds and tip left: above on left a wreath with long ties.",
       "provenance": [],
       "exhibitions": [
@@ -1925,7 +1925,7 @@
       "diameter_mm": 33,
       "die_axis_h": 12,
       "references": "N#251309",
-      "description": "This large bronze **sestertius** was struck during the reign of **Emperor Titus**, featuring his younger brother **Domitian** in his role as *Caesar* and heir to the Flavian dynasty. Minted at **Rome** between **80 and 81 CE**, this coin reflects Domitian’s growing political stature and the dynastic continuity planned by their father, the deified **Vespasian**.\n\nThe **obverse** bears the inscription **CAES DIVI AVG VESP F DOMITIANVS COS VII**, identifying Domitian as \"Caesar, son of the divine Augustus Vespasian,” and marking his **seventh consulship**, placing the issue firmly in the final year of Titus’s reign. Domitian’s **laureate portrait** appears right-facing, youthful yet dignified—an image designed to project imperial poise and legitimacy in anticipation of future rule.\n\nThe **reverse** features the goddess **Spes**, the personification of **hope**, a common theme in Flavian coinage symbolizing optimism and stability following the upheavals of the previous decades. She is shown **standing left**, holding a **flower** in her right hand and **lifting the hem of her gown** with her left, a graceful and traditional pose. The large letters **S C** (*Senatus Consulto*) indicate that the coin was struck under the authority of the Roman Senate.",
+      "description": "This large bronze **sestertius** was struck during the reign of **Emperor Titus**, featuring his younger brother **Domitian** in his role as *Caesar* and heir to the Flavian dynasty. Minted at **Rome** between **AD 80 and 81**, this coin reflects Domitian’s growing political stature and the dynastic continuity planned by their father, the deified **Vespasian**.\n\nThe **obverse** bears the inscription **CAES DIVI AVG VESP F DOMITIANVS COS VII**, identifying Domitian as \"Caesar, son of the divine Augustus Vespasian,” and marking his **seventh consulship**, placing the issue firmly in the final year of Titus’s reign. Domitian’s **laureate portrait** appears right-facing, youthful yet dignified—an image designed to project imperial poise and legitimacy in anticipation of future rule.\n\nThe **reverse** features the goddess **Spes**, the personification of **hope**, a common theme in Flavian coinage symbolizing optimism and stability following the upheavals of the previous decades. She is shown **standing left**, holding a **flower** in her right hand and **lifting the hem of her gown** with her left, a graceful and traditional pose. The large letters **S C** (*Senatus Consulto*) indicate that the coin was struck under the authority of the Roman Senate.",
       "obverse": "CAES DIVI AVG VESP F DOMITIANVS COS VII, Head of Domitian, laureate, right.",
       "reverse": "S C, Spes standing, left holding flower in right and raising skirt with left.",
       "provenance": [],
@@ -2068,8 +2068,8 @@
       "diameter_mm": 20,
       "die_axis_h": 12,
       "references": "N#168666",
-      "description": "This silver **drachm** was minted in **Bostra**, the capital of the Roman province of **Arabia Petraea**, shortly after Emperor **Trajan** annexed the Nabataean Kingdom in **112 CE**, integrating it into the Roman Empire. The issue, dated between **112 and 117 CE**, celebrates Rome’s expansion into the Arabian frontier and Trajan’s military and political achievements.\nThe **obverse** bears the Greek inscription:\n\n**ΑΥΤΟΚΡ ΚΑΙC ΝΕΡ ΤΡΑΙΑΝΩ ΑΡΙCΤΩ CΕΒ ΓΕΡΜ ΔΑΚ**\n\nwhich translates to:\n*\"Autokrator Kaisar Néron Traianós Aristós Sebastos Germánikós Dakikós\"* —\n**\"Imperator Caesar Nerva Trajan, the Best, Augustus, Conqueror of the Germans and Dacians.\"**\n\nThis full imperial titulature praises Trajan’s supreme military and political authority, emphasizing his victories in Germania and Dacia as key highlights of his reign. The emperor’s **laureate, draped, and cuirassed bust** appears facing right, wearing the **paludamentum** (a military cloak), shown from the rear, symbolizing his role as both a military commander and divinely favored ruler.\n\nThe **reverse** features the inscription:\n\n**ΔΗΜΑΡΧ ΕΞ ΥΠΑΤΟ ς**\n\nwhich translates as:\n*\"Dēmarch ex hypato s\"* —\n**\"With tribunician power (tribunicia potestas) for the sixth time and consulship.\"**\n\nThis dating formula indicates Trajan’s sixth year holding tribunician power and marks the period around 112–117 CE. The reverse depicts a **Bactrian (two-humped) camel walking left**, a symbolic representation of the eastern desert region and the recently annexed Nabataean lands, highlighting Rome’s control over this frontier province.\n\n*",
-      "obverse": "ΑΥΤΟΚΡ ΚΑΙC ΝΕΡ ΤΡΑΙΑΝΩ ΑΡΙCΤΩ CΕΒ ΓΕΡΜ ΔΑΚ, Laureate, draped and cuirassed bust right, with paludamentum, seen from rear",
+      "description": "This silver **drachm** was minted in **Bostra**, the capital of the Roman province of **Arabia Petraea**, shortly after Emperor **Trajan** annexed the Nabataean Kingdom in **AD 112**, integrating it into the Roman Empire. The issue, dated between **AD 112 and 117**, celebrates Rome’s expansion into the Arabian frontier and Trajan’s military and political achievements.\nThe **obverse** bears the Greek inscription:\n\n**ΑΥΤΟΚΡ ΚΑΙC ΝΕΡ ΤΡΑΙΑΝΩ ΑΡΙCΤΩ CΕΒ ΓΕΡΜ ΔΑΚ**\n\nwhich translates to:\n*\"Autokrator Kaisar Néron Traianós Aristós Sebastos Germánikós Dakikós\"* —\n**\"Imperator Caesar Nerva Trajan, the Best, Augustus, Conqueror of the Germans and Dacians.\"**\n\nThis full imperial titulature praises Trajan’s supreme military and political authority, emphasizing his victories in Germania and Dacia as key highlights of his reign. The emperor’s **laureate, draped, and cuirassed bust** appears facing right, wearing the **paludamentum** (a military cloak), shown from the rear, symbolizing his role as both a military commander and divinely favored ruler.\n\nThe **reverse** features the inscription:\n\n**ΔΗΜΑΡΧ ΕΞ ΥΠΑΤΟ ς**\n\nwhich translates as:\n*\"Dēmarch ex hypato s\"* —\n**\"With tribunician power (tribunicia potestas) for the sixth time and consulship.\"**\n\nThis dating formula indicates Trajan’s sixth year holding tribunician power and marks the period around AD 112–117. The reverse depicts a **Bactrian (two-humped) camel walking left**, a symbolic representation of the eastern desert region and the recently annexed Nabataean lands, highlighting Rome’s control over this frontier province.",
+      "obverse": "ΑΥΤΟΚΡ ΚΑΙC ΝΕΡ ΤΡΑΙΑΝΩ ΑΡΙCΤΩ CΕΒ ΓΕΡΜ ΔΑΚ, Laureate, draped and cuirassed bust right, with paludamentum, seen from rear.",
       "reverse": "ΔHMAΡX EΞ YΠATO ς, Bactrian (two-humped) camel walking left.",
       "provenance": [],
       "exhibitions": [
@@ -2093,7 +2093,7 @@
     {
       "id": 67,
       "slug": "sestertius-of-hadrian-67",
-      "title": "Sestertius of Hadrian",
+      "title": "Sestertius, Hadrian, Rome",
       "rulers": [
         "Hadrian (as Augustus)"
       ],
@@ -2116,10 +2116,10 @@
       "weight_g": 25.41,
       "diameter_mm": 34,
       "die_axis_h": null,
-      "references": "RIC II 594; RIC II.3 450",
+      "references": "RIC II Hadrian 594; RIC II, Part 3 (second edition) Hadrian 450",
       "description": "First Hadrian sestertius in the collection. Flan crack through the rim at 9 o'clock, visible on both sides. Reverse weaker than obverse. Dark, almost-black patina. Not the almost-pristine sestertius he is still hunting. Dealer ticket grade: VF+.",
-      "obverse": "Laureate bust of Hadrian right, wearing aegis on far shoulder; legend IMP CAESAR TRAIANVS HADRIANVS AVG P M TR P COS III",
-      "reverse": "Hadrian standing left, extending right hand to raise a kneeling woman (Orbis Terrarum) holding a globe; legend RESTITVTORI ORBIS TERRARVM; S C in exergue",
+      "obverse": "IMP CAESAR TRAIANVS HADRIANVS AVG P M TR P COS III, Laureate bust of Hadrian right, wearing aegis on far shoulder",
+      "reverse": "RESTITVTORI ORBIS TERRARVM, S C, Hadrian standing left, extending right hand to raise a kneeling woman (Orbis Terrarum) holding a globe",
       "provenance": [
         {
           "title": "Numismatik Naumann, Auction 124",
@@ -2196,7 +2196,7 @@
     {
       "id": 68,
       "slug": "ar-denarius-of-hadrian-struck-at-rome-ad-130-133-68",
-      "title": "AR denarius of Hadrian, struck at Rome, AD 130–133",
+      "title": "Denarius, Hadrian, Rome",
       "rulers": [
         "Hadrian (as Augustus)"
       ],
@@ -2275,7 +2275,7 @@
       "diameter_mm": 19,
       "die_axis_h": 12,
       "references": "RIC III Antoninus Pius 417A",
-      "description": "AR denarius of Antoninus pius, struck at Rome, AD 140.\n\n**Obverse:** ANTONINVS AVG PIVS P P TR P COS III, Head of Antoninus Pius, laureate, right\n\n**Reverse:** AVRELIVS CAESAR AVG PII F COS, Head of Marcus Aurelius, bare, right",
+      "description": "AR denarius of Antoninus Pius, struck at Rome, AD 140.\n\n**Obverse:** ANTONINVS AVG PIVS P P TR P COS III, Head of Antoninus Pius, laureate, right\n\n**Reverse:** AVRELIVS CAESAR AVG PII F COS, Head of Marcus Aurelius, bare, right",
       "obverse": "ANTONINVS AVG PIVS P P TR P COS III, Head of Antoninus Pius, laureate, right",
       "reverse": "AVRELIVS CAESAR AVG PII F COS, Head of Marcus Aurelius, bare, right",
       "provenance": [],
@@ -2394,7 +2394,7 @@
     {
       "id": 62,
       "slug": "lucilla-syedra-cilicia-62",
-      "title": "Æ, Lucilla, Syedra (Cilicia)",
+      "title": "AE, Lucilla, Syedra (Cilicia)",
       "rulers": [
         "Marcus Aurelius (as Augustus)"
       ],
@@ -2419,8 +2419,8 @@
       "die_axis_h": null,
       "references": "RPC IV.3, 9362 (temporary)",
       "description": "Scarce Roman provincial bronze struck at Syedra in Cilicia Trachea under Marcus Aurelius for the Augusta Lucilla (AD 164–182). The obverse depicts the draped bust of Lucilla right, while the reverse shows Demeter standing left holding grain ears and a long torch (RPC IV.3, 9362 temp.).",
-      "obverse": "ΛΟΥΚΙΛΛΑ ϹΕΒΑϹΤΗ — draped bust of Lucilla, right",
-      "reverse": "ϹΥΕΔΡΕωΝ — Demeter standing, facing, head, left, holding ears of corn and long torch",
+      "obverse": "ΛΟΥΚΙΛΛΑ ϹΕΒΑϹΤΗ, Draped bust of Lucilla, right",
+      "reverse": "ϹΥΕΔΡΕΩΝ, Demeter standing, facing, head, left, holding ears of corn and long torch",
       "provenance": [],
       "exhibitions": [],
       "images": {
@@ -2559,7 +2559,7 @@
       "diameter_mm": 17,
       "die_axis_h": 6,
       "references": "RIC III Marcus Aurelius 369",
-      "description": "AR denarius of Marcus aurelius, struck at Rome, AD 176–177.\n\n**Obverse:** M ANTONINVS AVG GERM SARM, Head of Marcus Aurelius, laureate, right\n\n**Reverse:** TR P XXXI IMP VIII COS III P P PAX AVG, Pax, draped, standing left, with torch in outstretched right hand setting fire to spoils on ground and holding cornucopiae in left hand",
+      "description": "AR denarius of Marcus Aurelius, struck at Rome, AD 176–177.\n\n**Obverse:** M ANTONINVS AVG GERM SARM, Head of Marcus Aurelius, laureate, right\n\n**Reverse:** TR P XXXI IMP VIII COS III P P PAX AVG, Pax, draped, standing left, with torch in outstretched right hand setting fire to spoils on ground and holding cornucopiae in left hand",
       "obverse": "M ANTONINVS AVG GERM SARM, Head of Marcus Aurelius, laureate, right",
       "reverse": "TR P XXXI IMP VIII COS III P P PAX AVG, Pax, draped, standing left, with torch in outstretched right hand setting fire to spoils on ground and holding cornucopiae in left hand",
       "provenance": [],
@@ -2608,7 +2608,7 @@
       "diameter_mm": 17,
       "die_axis_h": 12,
       "references": "N#273014",
-      "description": "This silver **denarius** was issued early in the reign of **Caracalla**, who co-ruled with his father **Septimius Severus** before becoming sole emperor. Minted between **196 and 198 CE**, this coin reflects Caracalla’s assertion of military prowess and divine favor during a period of consolidation and expansion for the Severan dynasty.\n\nThe **obverse** bears the inscription **M AVR ANTON CAES PONTIF**, abbreviating his full name and titles: Marcus Aurelius Antoninus Caesar, Pontifex Maximus (chief priest). It features a **bare-headed, draped bust of Caracalla**, facing right, conveying a youthful yet authoritative image typical of imperial portraits designed to evoke strength and legitimacy.\n\nThe **reverse** depicts **Mars Ultor** (“Mars the Avenger”), the Roman god of war and protector of the empire. Mars is shown **helmeted, nearly nude except for a cloak tied around his waist**, advancing right. He holds a **transverse spear in his right hand** and carries a **trophy over his left shoulder**, symbolizing military victory and divine sanction for Caracalla’s campaigns.",
+      "description": "This silver **denarius** was issued early in the reign of **Caracalla**, who co-ruled with his father **Septimius Severus** before becoming sole emperor. Minted between **AD 196 and 198**, this coin reflects Caracalla’s assertion of military prowess and divine favor during a period of consolidation and expansion for the Severan dynasty.\n\nThe **obverse** bears the inscription **M AVR ANTON CAES PONTIF**, abbreviating his full name and titles: Marcus Aurelius Antoninus Caesar, Pontifex Maximus (chief priest). It features a **bare-headed, draped bust of Caracalla**, facing right, conveying a youthful yet authoritative image typical of imperial portraits designed to evoke strength and legitimacy.\n\nThe **reverse** depicts **Mars Ultor** (“Mars the Avenger”), the Roman god of war and protector of the empire. Mars is shown **helmeted, nearly nude except for a cloak tied around his waist**, advancing right. He holds a **transverse spear in his right hand** and carries a **trophy over his left shoulder**, symbolizing military victory and divine sanction for Caracalla’s campaigns.",
       "obverse": "M AVR ANTON CAES PONTIF, Bust of Caracalla, bare-headed, draped, right.",
       "reverse": "MARTI VLTORI, Mars, helmeted, naked except for cloak tied round waist, advancing right, holding transverse spear in right hand and trophy over left shoulder in left hand.",
       "provenance": [],
@@ -2705,8 +2705,8 @@
       "die_axis_h": 6,
       "references": "N#576639",
       "description": "Struck at the Roman colony of Antioch in Pisidia (Asia Minor) under Caracalla. Unlike Greek-legend provincial bronzes of Antioch in Syria, Antioch in Pisidia used Latin colonial inscriptions (ANTIOCHIA COLONIA) and frequently depicted its patron lunar god Mên standing with a Phrygian cap, crescent, sceptre, Victory (Nike), bucranium, and rooster.",
-      "obverse": "IMP CAES M AVR ANT (AVG) - Laureate and draped bust of Caracalla, right, seen from rear",
-      "reverse": "ANTIOCH(IA) COLONI(AE) (CA) - Mên standing facing, head right, holding sceptre and Nike; foot on bucranium; to left, cock",
+      "obverse": "IMP CAES M AVR ANT (AVG), Laureate and draped bust of Caracalla, right, seen from rear",
+      "reverse": "ANTIOCH(IA) COLONI(AE) (CA), Mên standing facing, head right, holding sceptre and Nike; foot on bucranium; to left, cock",
       "provenance": [],
       "exhibitions": [
         "Animals"
@@ -2753,8 +2753,8 @@
       "die_axis_h": 6,
       "references": "RPC V.2, — (unassigned; ID 182)",
       "description": "Scarce Roman provincial bronze struck at Hadrianopolis-Sebaste in Phrygia under Septimius Severus for Geta as Caesar (AD 198–209), issued under the local magistrate (archon) Poteitos. The obverse shows a youthful bare-headed and cuirassed bust of Geta, while the reverse depicts Tyche standing left holding a rudder and cornucopia (RPC V.2, ID 182).",
-      "obverse": "Λ ϹΕΠΤ ΓΕΤΑϹ ΚΑΙ\nbare-headed and cuirassed bust of Geta, right, seen from front",
-      "reverse": "ΑΔΡΙΑ ΕΠΙ ΠΟΤΕΙΤ(Ο)\nTyche standing left, holding rudder and cornucopia",
+      "obverse": "Λ ϹΕΠΤ ΓΕΤΑϹ ΚΑΙ, Bare-headed and cuirassed bust of Geta, right, seen from front",
+      "reverse": "ΑΔΡΙΑ ΕΠΙ ΠΟΤΕΙΤ(Ο), Tyche standing left, holding rudder and cornucopia",
       "provenance": [],
       "exhibitions": [],
       "images": {
@@ -2845,7 +2845,7 @@
       "diameter_mm": 24,
       "die_axis_h": 6,
       "references": "N#392483",
-      "description": "This **billon tetradrachm** was minted in **Alexandria**, Egypt’s principal Roman mint, during the reign of **Severus Alexander**. Struck between **223 and 224 CE**, the coin represents a blend of Roman imperial authority and local Hellenistic monetary traditions, using billon—a silver-copper alloy common in provincial coinage—to meet regional economic needs.\n\nThe **obverse** features the Greek inscription:\n**Α ΚΑΙ ΜΑΡ ΑΥΡ ΣΕΥΗΡ ΑΛΕΞΑΝΔΡΟΣ ΕΥΣΕΒ**\n\ntranslating to **\"Alexandros Euseb\"**—*Alexander the Pious*—reflecting the emperor’s official titulature. The portrait presents a **laureate, draped, and cuirassed bust** of Severus Alexander facing right, adorned with the paludamentum, symbolizing his combined military and imperial roles.\n\nThe **reverse** depicts **Homonoia**, goddess of **concord and unity**, standing left and holding a **double cornucopia**, emblematic of prosperity and abundance. The Greek letters **LΓ** (53) serve as a **control mark indicating the regnal year 3** of Severus Alexander’s reign, dating the issue precisely within his rule.",
+      "description": "This **billon tetradrachm** was minted in **Alexandria**, Egypt’s principal Roman mint, during the reign of **Severus Alexander**. Struck between **AD 223 and 224**, the coin represents a blend of Roman imperial authority and local Hellenistic monetary traditions, using billon—a silver-copper alloy common in provincial coinage—to meet regional economic needs.\n\nThe **obverse** features the Greek inscription:\n**Α ΚΑΙ ΜΑΡ ΑΥΡ ΣΕΥΗΡ ΑΛΕΞΑΝΔΡΟΣ ΕΥΣΕΒ**\n\ntranslating to **\"Alexandros Euseb\"**—*Alexander the Pious*—reflecting the emperor’s official titulature. The portrait presents a **laureate, draped, and cuirassed bust** of Severus Alexander facing right, adorned with the paludamentum, symbolizing his combined military and imperial roles.\n\nThe **reverse** depicts **Homonoia**, goddess of **concord and unity**, standing left and holding a **double cornucopia**, emblematic of prosperity and abundance. The Greek letters **LΓ** (53) serve as a **control mark indicating the regnal year 3** of Severus Alexander’s reign, dating the issue precisely within his rule.",
       "obverse": "A KAI MAP AVP CEVHP AΛEΞANΔPOC EVCEB, Laureate, draped and cuirassed bust right.",
       "reverse": "LΓ, Homonoia standing left, holding double cornucopia.",
       "provenance": [],
@@ -2868,7 +2868,7 @@
     {
       "id": 66,
       "slug": "ar-denarius-of-maximinus-thrax-struck-at-rome-ad-235-236-66",
-      "title": "AR denarius of Maximinus thrax, struck at Rome, AD 235–236",
+      "title": "Denarius, Maximinus Thrax, Rome",
       "rulers": [
         "Maximinus Thrax"
       ],
@@ -2892,7 +2892,7 @@
       "diameter_mm": 19,
       "die_axis_h": 5,
       "references": "RIC IV Maximinus Thrax 12 (denarius)",
-      "description": "AR denarius of Maximinus thrax, struck at Rome, AD 235–236.\n\n**Obverse:** IMP MAXIMINVS PIVS AVG, Bust of Maximinus I, laureate, draped, cuirassed, right\n\n**Reverse:** PAX AVGVSTI, Pax, draped, standing left, holding branch in extended right hand and transverse sceptre in left hand",
+      "description": "AR denarius of Maximinus Thrax, struck at Rome, AD 235–236.\n\n**Obverse:** IMP MAXIMINVS PIVS AVG, Bust of Maximinus I, laureate, draped, cuirassed, right\n\n**Reverse:** PAX AVGVSTI, Pax, draped, standing left, holding branch in extended right hand and transverse sceptre in left hand",
       "obverse": "IMP MAXIMINVS PIVS AVG, Bust of Maximinus I, laureate, draped, cuirassed, right",
       "reverse": "PAX AVGVSTI, Pax, draped, standing left, holding branch in extended right hand and transverse sceptre in left hand",
       "provenance": [],
@@ -2960,7 +2960,7 @@
     {
       "id": 65,
       "slug": "ae-sestertius-of-balbinus-struck-at-rome-ad-238-65",
-      "title": "AE sestertius of Balbinus, struck at Rome, AD 238",
+      "title": "Sestertius, Balbinus, Rome",
       "rulers": [
         "Balbinus"
       ],
@@ -3075,8 +3075,8 @@
       "die_axis_h": null,
       "references": "N#580776",
       "description": "Struck at the Danubian frontier garrison town of Viminacium in Moesia Superior. The reverse depicts the province personified standing between a bull and a lion—the military mascots of Legio VII Claudia and Legio IV Flavia.",
-      "obverse": "IMP M IVL PHILIPPVS AVG - Radiate, draped and cuirassed bust of Philip I, right, seen from rear",
-      "reverse": "P M S COL VIM, AN V - Moesia standing left; at left, bull standing right; at right, lion standing left",
+      "obverse": "IMP M IVL PHILIPPVS AVG, Radiate, draped and cuirassed bust of Philip I, right, seen from rear",
+      "reverse": "P M S COL VIM, AN V, Moesia standing left; at left, bull standing right; at right, lion standing left",
       "provenance": [],
       "exhibitions": [
         "Animals"
@@ -3097,7 +3097,7 @@
     {
       "id": 16,
       "slug": "antoninianus-philippus-i-rome-16",
-      "title": "Antoninianus, Philippus I, Rome",
+      "title": "Antoninianus, Philip I, Rome",
       "rulers": [
         "Philip I"
       ],
@@ -3121,7 +3121,7 @@
       "diameter_mm": 24,
       "die_axis_h": 12,
       "references": "N#282114",
-      "description": "This silvered bronze **antoninianus** was issued during the reign of **Philip I**, commonly known as Philip the Arab, who ruled as Roman emperor from **244 to 249 CE**. The coin reflects the continued emphasis on imperial authority and the personification of Rome’s eternal power during a period marked by political challenges and military campaigns.\n\nThe **obverse** bears the inscription **IMP M IVL PHILIPPVS AVG**, abbreviating *Imperator Marcus Julius Philippus Augustus*. It features a **radiate, draped, and cuirassed bust of Philip the Arab** facing right. The radiate crown signifies the increased denomination (double denarius) and divine association of the emperor.\n\nThe **reverse** depicts **Roma Aeterna** (\"Eternal Rome\"), the personification of the city and the empire’s enduring strength. Roma is shown **helmeted, draped, and seated left**, holding a **winged Victory figure** in her right hand, symbolizing triumph, and a **sceptre** in her left hand, denoting sovereignty. At her side rests a **shield**, emphasizing Rome’s military power and protection.",
+      "description": "This silvered bronze **antoninianus** was issued during the reign of **Philip I**, commonly known as Philip the Arab, who ruled as Roman emperor from **AD 244 to 249**. The coin reflects the continued emphasis on imperial authority and the personification of Rome’s eternal power during a period marked by political challenges and military campaigns.\n\nThe **obverse** bears the inscription **IMP M IVL PHILIPPVS AVG**, abbreviating *Imperator Marcus Julius Philippus Augustus*. It features a **radiate, draped, and cuirassed bust of Philip the Arab** facing right. The radiate crown signifies the increased denomination (double denarius) and divine association of the emperor.\n\nThe **reverse** depicts **Roma Aeterna** (\"Eternal Rome\"), the personification of the city and the empire’s enduring strength. Roma is shown **helmeted, draped, and seated left**, holding a **winged Victory figure** in her right hand, symbolizing triumph, and a **sceptre** in her left hand, denoting sovereignty. At her side rests a **shield**, emphasizing Rome’s military power and protection.",
       "obverse": "IMP M IVL PHILIPPVS AVG, Bust of Philip the Arab, radiate, draped, cuirassed, right.",
       "reverse": "ROMAE AETERNAE, Roma, helmeted, draped, seated left, holding Victory, winged, draped, in right hand and sceptre in left hand; at side, shield.",
       "provenance": [],
@@ -3144,7 +3144,7 @@
     {
       "id": 17,
       "slug": "antoninianus-philippus-i-rome-17",
-      "title": "Antoninianus, Philippus I, Rome",
+      "title": "Antoninianus, Philip I, Rome",
       "rulers": [
         "Philip I"
       ],
@@ -3168,7 +3168,7 @@
       "diameter_mm": 22,
       "die_axis_h": 1,
       "references": "N#282170",
-      "description": "This silvered bronze **antoninianus** was minted during the reign of **Philip I**, known as Philip the Arab, who ruled the Roman Empire from **244 to 249 CE**. The coin reflects imperial themes of renewal and prosperity amid a tumultuous mid-3rd century.\n\nThe **obverse** bears the inscription **IMP M IVL PHILIPPVS AVG**, standing for *Imperator Marcus Julius Philippus Augustus*. It depicts a **radiate, cuirassed bust of Philip the Arab**, facing right. The radiate crown symbolizes the coin’s denomination as an antoninianus and also associates the emperor with divine light.\n\nThe **reverse** features the legend **SAECVLVM NOVVM** (\"New Age\" or \"New Era\"), beneath a finely detailed **hexastyle temple**—a classical six-columned structure—housing a statue of **Roma** in its center. This imagery symbolizes the dawn of a renewed era under Philip’s rule, promising stability and prosperity for the empire.",
+      "description": "This silvered bronze **antoninianus** was minted during the reign of **Philip I**, known as Philip the Arab, who ruled the Roman Empire from **AD 244 to 249**. The coin reflects imperial themes of renewal and prosperity amid a tumultuous mid-3rd century.\n\nThe **obverse** bears the inscription **IMP M IVL PHILIPPVS AVG**, standing for *Imperator Marcus Julius Philippus Augustus*. It depicts a **radiate, cuirassed bust of Philip the Arab**, facing right. The radiate crown symbolizes the coin’s denomination as an antoninianus and also associates the emperor with divine light.\n\nThe **reverse** features the legend **SAECVLVM NOVVM** (\"New Age\" or \"New Era\"), beneath a finely detailed **hexastyle temple**—a classical six-columned structure—housing a statue of **Roma** in its center. This imagery symbolizes the dawn of a renewed era under Philip’s rule, promising stability and prosperity for the empire.",
       "obverse": "IMP M IVL PHILIPPVS AVG, Bust of Philip the Arab, radiate, cuirassed, right.",
       "reverse": "SAECVLVM NOVVM, Hexastyle temple with statue of Roma in centre.",
       "provenance": [],
@@ -3214,10 +3214,10 @@
       "weight_g": 15.72,
       "diameter_mm": 29,
       "die_axis_h": 6,
-      "references": "CRS 498a, McAlee 977",
+      "references": "CRS 498a; McAlee 977",
       "description": "Large provincial bronze (8 Assaria) struck at Antioch in Syria under Philip I the Arab (AD 247–249). The obverse bears Philip's laureate, draped, and cuirassed bust with Greek imperial titulature, while the reverse features the veiled and turreted civic Tyche of Antioch beneath a leaping ram (Aries, the astrological sign of the city) with Δ-Ε and S C across the fields.",
-      "obverse": "laureate, draped and cuirassed bust of Philip I, right, seen from rear\nΑΥΤΟΚ Κ Μ ΙΟΥΛΙ ΦΙΛΙΠΠΟϹ ϹΕΒ",
-      "reverse": "veiled, turreted and draped bust of Tyche, right; above, ram leaping right, head left; below, star\nΑΝΤΙΟΧΕΩΝ ΜΗΤΡΟ ΚΟΛΩ(Ν), Δ Ε, S C",
+      "obverse": "ΑΥΤΟΚ Κ Μ ΙΟΥΛΙ ΦΙΛΙΠΠΟϹ ϹΕΒ, Laureate, draped and cuirassed bust of Philip I, right, seen from rear",
+      "reverse": "ΑΝΤΙΟΧΕΩΝ ΜΗΤΡΟ ΚΟΛΩ(Ν), Δ Ε, S C, Veiled, turreted and draped bust of Tyche, right; above, ram leaping right, head left; below, star",
       "provenance": [],
       "exhibitions": [
         "Animals"
@@ -3261,7 +3261,7 @@
       "diameter_mm": 22,
       "die_axis_h": 11,
       "references": "N#286266",
-      "description": "This silvered bronze **antoninianus** was issued during the reign of Emperor **Gallienus**, who ruled as co-emperor with his father Valerian from 253 to 260 CE and then as sole ruler during a period of intense internal strife and external threats. Minted between **255 and 256 CE**, this coin highlights Gallienus’s military leadership and the theme of victory amid ongoing challenges.\n\nThe **obverse** bears the inscription **IMP C P LIC GALLIENVS P F AVG**, abbreviating *Imperator Caesar Publius Licinius Gallienus Pius Felix Augustus*. It features a **radiate, draped bust of Gallienus** facing right, emphasizing his status as emperor and his divine association through the radiate crown.\n\nThe **reverse** depicts **Victoria Augusta** (*Victory of the Emperor*). Gallienus is shown **standing left in military attire**, holding a spear in his right hand, while **Victory stands right**, extending a wreath to crown the emperor. This imagery symbolizes Gallienus’s military success and his divine favor as protector and leader of Rome.",
+      "description": "This silvered bronze **antoninianus** was issued during the reign of Emperor **Gallienus**, who ruled as co-emperor with his father Valerian from AD 253 to 260 and then as sole ruler during a period of intense internal strife and external threats. Minted between **AD 255 and 256**, this coin highlights Gallienus’s military leadership and the theme of victory amid ongoing challenges.\n\nThe **obverse** bears the inscription **IMP C P LIC GALLIENVS P F AVG**, abbreviating *Imperator Caesar Publius Licinius Gallienus Pius Felix Augustus*. It features a **radiate, draped bust of Gallienus** facing right, emphasizing his status as emperor and his divine association through the radiate crown.\n\nThe **reverse** depicts **Victoria Augusta** (*Victory of the Emperor*). Gallienus is shown **standing left in military attire**, holding a spear in his right hand, while **Victory stands right**, extending a wreath to crown the emperor. This imagery symbolizes Gallienus’s military success and his divine favor as protector and leader of Rome.",
       "obverse": "IMP C P LIC GALLIENVS P F AVG, Bust of Gallienus, radiate, draped, right.",
       "reverse": "VICTORIA AVG, Gallienus, in military attire, standing left, holding spear in right hand and receiving wreath from Victory, standing right.",
       "provenance": [],
@@ -3584,8 +3584,8 @@
       "die_axis_h": 10,
       "references": "N#43896",
       "description": "This silver **drachm** was minted under **Khusru II**, one of the last great kings of the Sasanian Empire. Known for his long and turbulent reign, Khusru II’s coinage typically features his distinctive crowned bust and royal iconography, symbolizing his authority and divine favor. The drachms served as standard currency across his vast empire, reflecting both political power and economic stability during a period marked by wars with Byzantium and internal strife.",
-      "obverse": "Afzud xwarrah Husraw, Portrait of Khosru II \"the victorious king\", like Khursu I, but within a crescent, on which there is a six-pointed star fixed on the vertical bar; two wings are fixed to the bar going out from the rim, like a crescent with a star. The field of the coinis bordered by two pointed rims, and there is a crescent with a star behind them symmetrically on two sides and below.",
-      "reverse": "Zoroastrian fire altar, an \"atasdan\" with a capitellum and plates, near which two attendants wearing high headdresses stand facing ahead. The narrow part of the \"atasdan\" is covered by ribbons. To the left of the fire there is a star, and to the right a crescent. There is a triple rim around the picture with four crescents and stars.\n\nPahlavi legend: to the left - the year of his reign; to the right - the mint.",
+      "obverse": "Afzud xwarrah Husraw, Portrait of Khosru II \"the victorious king\", like Khursu I, but within a crescent, on which there is a six-pointed star fixed on the vertical bar; two wings are fixed to the bar going out from the rim, like a crescent with a star. The field of the coin is bordered by two pointed rims, and there is a crescent with a star behind them symmetrically on two sides and below.",
+      "reverse": "Zoroastrian fire altar, an \"atasdan\" with a capitellum and plates, near which two attendants wearing high headdresses stand facing ahead. The narrow part of the \"atasdan\" is covered by ribbons. To the left of the fire there is a star, and to the right a crescent. There is a triple rim around the picture with four crescents and stars.\r\n\r\nPahlavi legend: to the left - the year of his reign; to the right - the mint.",
       "provenance": [],
       "exhibitions": [
         "Main Tray"
@@ -3630,9 +3630,9 @@
       "diameter_mm": 17,
       "die_axis_h": 1,
       "references": "N#423035",
-      "description": "This gold **tremissis** was struck during the reign of **Emperor Heraclius I**, who ruled the Byzantine Empire from **610 to 641 CE**. Issued during a transformative period marked by military campaigns and religious reforms, this coin exemplifies the fusion of imperial authority and Christian symbolism characteristic of Heraclius’s reign.\n\nThe **obverse** bears the Greek-Latin inscription **DN HERACLIμS P AVC**, abbreviated for *Dominus Noster Heraclius Perpetuus Augustus*, meaning **\"Our Lord Heraclius, Eternal Augustus.\"** It features a **facing right bust of Heraclius**, rendered in the traditional imperial style, symbolizing his sovereignty and divine right to rule.\n\nThe **reverse** depicts the **Cross** prominently in the center, flanked by the legend **VICTORIA AVGμζ** (*Victoria Augustorum*), translating to **\"Victory of the Emperors.\"** This powerful Christian symbol underscores Heraclius’s role as a defender of the faith and his efforts to restore and unify the empire under Christianity.",
+      "description": "This gold **tremissis** was struck during the reign of **Emperor Heraclius I**, who ruled the Byzantine Empire from **AD 610 to 641**. Issued during a transformative period marked by military campaigns and religious reforms, this coin exemplifies the fusion of imperial authority and Christian symbolism characteristic of Heraclius’s reign.\n\nThe **obverse** bears the Greek-Latin inscription **DN HERACLIμS P AVC**, abbreviated for *Dominus Noster Heraclius Perpetuus Augustus*, meaning **\"Our Lord Heraclius, Eternal Augustus.\"** It features a **facing right bust of Heraclius**, rendered in the traditional imperial style, symbolizing his sovereignty and divine right to rule.\n\nThe **reverse** depicts the **Cross** prominently in the center, flanked by the legend **VICTORIA AVGμζ** (*Victoria Augustorum*), translating to **\"Victory of the Emperors.\"** This powerful Christian symbol underscores Heraclius’s role as a defender of the faith and his efforts to restore and unify the empire under Christianity.",
       "obverse": "DN HERACLIμS P AVC, Bust of Heraclius I, facing right.",
-      "reverse": "VICTORIA AVGμζ, The Cross at middle",
+      "reverse": "VICTORIA AVGμζ, The Cross at middle.",
       "provenance": [
         {
           "title": "Leu Numismatik, Web Auction 26",
